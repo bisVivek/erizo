@@ -105,18 +105,22 @@ class ItemService implements ItemServiceInterface {
   List<int> initializeCartVariationIndexes(List<Variation>? variation, List<ChoiceOptions>? choiceOptions) {
     List<int> variationIndex = [];
     List<String> variationTypes = [];
-    if(variation!.isNotEmpty && variation[0].type != null) {
+    if(variation != null && variation.isNotEmpty && variation[0].type != null) {
       variationTypes.addAll(variation[0].type!.split('-'));
     }
-    int varIndex = 0;
-    for (var choiceOption in choiceOptions!) {
-      for(int index=0; index<choiceOption.options!.length; index++) {
-        if(choiceOption.options![index].trim().replaceAll(' ', '') == variationTypes[varIndex].trim()) {
-          variationIndex.add(index);
-          break;
+    if(choiceOptions != null && variationTypes.isNotEmpty) {
+      int varIndex = 0;
+      for (var choiceOption in choiceOptions) {
+        if(choiceOption.options != null && varIndex < variationTypes.length) {
+          for(int index=0; index<choiceOption.options!.length; index++) {
+            if(choiceOption.options![index].trim().replaceAll(' ', '') == variationTypes[varIndex].trim()) {
+              variationIndex.add(index);
+              break;
+            }
+          }
         }
+        varIndex++;
       }
-      varIndex++;
     }
     return variationIndex;
   }
@@ -145,8 +149,10 @@ class ItemService implements ItemServiceInterface {
   @override
   List<int> initializeVariationIndexes(List<ChoiceOptions>? choiceOptions) {
     List<int> variationIndex = [];
-    for(int i=0; i<choiceOptions!.length; i++) {
-      variationIndex.add(0);
+    if(choiceOptions != null) {
+      for(int i=0; i<choiceOptions.length; i++) {
+        variationIndex.add(0);
+      }
     }
     return variationIndex;
   }
@@ -173,17 +179,23 @@ class ItemService implements ItemServiceInterface {
   Future<String> prepareVariationType(List<ChoiceOptions>? choiceOptions, List<int>? variationIndex) async{
     String variationType = '';
     if(!ModuleHelper.getModuleConfig(ModuleHelper.getModule() != null ? ModuleHelper.getModule()!.moduleType : ModuleHelper.getCacheModule()!.moduleType).newVariation!){
-      List<String> variationList = [];
-      for (int index = 0; index < choiceOptions!.length; index++) {
-        variationList.add(choiceOptions[index].options![variationIndex![index]].replaceAll(' ', ''));
-      }
-      bool isFirst = true;
-      for (var variation in variationList) {
-        if (isFirst) {
-          variationType = '$variationType$variation';
-          isFirst = false;
-        } else {
-          variationType = '$variationType-$variation';
+      if(choiceOptions != null && variationIndex != null && choiceOptions.isNotEmpty) {
+        List<String> variationList = [];
+        for (int index = 0; index < choiceOptions.length; index++) {
+          if(choiceOptions[index].options != null && 
+             index < variationIndex.length &&
+             variationIndex[index] < choiceOptions[index].options!.length) {
+            variationList.add(choiceOptions[index].options![variationIndex[index]].replaceAll(' ', ''));
+          }
+        }
+        bool isFirst = true;
+        for (var variation in variationList) {
+          if (isFirst) {
+            variationType = '$variationType$variation';
+            isFirst = false;
+          } else {
+            variationType = '$variationType-$variation';
+          }
         }
       }
     }

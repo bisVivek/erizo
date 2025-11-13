@@ -58,10 +58,13 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
             OnlineCart? cart;
             double priceWithAddons = 0;
             int? cartId = cartController.getCartId(itemController.cartIndex);
-            if(itemController.item != null && itemController.variationIndex != null){
+            if(itemController.item != null && itemController.variationIndex != null && itemController.item!.choiceOptions != null && itemController.item!.choiceOptions!.isNotEmpty){
               List<String> variationList = [];
               for (int index = 0; index < itemController.item!.choiceOptions!.length; index++) {
-                variationList.add(itemController.item!.choiceOptions![index].options![itemController.variationIndex![index]].replaceAll(' ', ''));
+                if(itemController.item!.choiceOptions![index].options != null && 
+                   itemController.variationIndex![index] < itemController.item!.choiceOptions![index].options!.length) {
+                  variationList.add(itemController.item!.choiceOptions![index].options![itemController.variationIndex![index]].replaceAll(' ', ''));
+                }
               }
               String variationType = '';
               bool isFirst = true;
@@ -149,13 +152,16 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                         const Divider(height: 20, thickness: 2),
 
                         // Variation
-                        ListView.builder(
+                        (itemController.item!.choiceOptions != null && itemController.item!.choiceOptions!.isNotEmpty && itemController.variationIndex != null) ? ListView.builder(
                           shrinkWrap: true,
                           itemCount: itemController.item!.choiceOptions!.length,
                           physics: const NeverScrollableScrollPhysics(),
                           itemBuilder: (context, index) {
+                            if(itemController.item!.choiceOptions![index].options == null || itemController.variationIndex == null || index >= itemController.variationIndex!.length) {
+                              return const SizedBox.shrink();
+                            }
                             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(itemController.item!.choiceOptions![index].title!, style:robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
+                              Text(itemController.item!.choiceOptions![index].title ?? '', style:robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
                               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                               GridView.builder(
                                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -193,8 +199,8 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                               SizedBox(height: index != itemController.item!.choiceOptions!.length-1 ? Dimensions.paddingSizeLarge : 0),
                             ]);
                           },
-                        ),
-                        itemController.item!.choiceOptions!.isNotEmpty ? const SizedBox(height: Dimensions.paddingSizeLarge) : const SizedBox(),
+                        ) : const SizedBox(),
+                        (itemController.item!.choiceOptions != null && itemController.item!.choiceOptions!.isNotEmpty) ? const SizedBox(height: Dimensions.paddingSizeLarge) : const SizedBox(),
 
                         // Quantity
                         GetBuilder<CartController>(
@@ -357,6 +363,20 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                                       itemController.setExistInCart(widget.item, null);
                                       showCartSnackBar();
                                       _key.currentState!.shake();
+                                    } else {
+                                      // Item might already exist, refresh cart and try to update
+                                      cartController.getCartDataOnline().then((_) {
+                                        itemController.setExistInCart(widget.item, null);
+                                        if(itemController.cartIndex != -1) {
+                                          // Item found in cart, update it
+                                          cartController.updateCartOnline(cart!).then((updateSuccess) {
+                                            if(updateSuccess) {
+                                              showCartSnackBar();
+                                              _key.currentState!.shake();
+                                            }
+                                          });
+                                        }
+                                      });
                                     }
                                   });
                                 } else {
