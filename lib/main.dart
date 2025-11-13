@@ -50,20 +50,21 @@ Future<void> main() async {
 
   if(GetPlatform.isWeb){
     await Firebase.initializeApp(options: const FirebaseOptions(
-        apiKey: "AIzaSyD0Z911mOoWCVkeGdjhIKwWFPRgvd6ZyAw",
-        authDomain: "stackmart-500c7.firebaseapp.com",
-        projectId: "stackmart-500c7",
-        storageBucket: "stackmart-500c7.appspot.com",
-        messagingSenderId: "491987943015",
-        appId: "1:491987943015:web:d8bc7ab8dbc9991c8f1ec2"
+        apiKey: "AIzaSyC7I3nHJWB0r7KT4F0EfMtherX7UDfAF3I",
+        authDomain: "erizo-8eb3e.firebaseapp.com",
+        projectId: "erizo-8eb3e",
+        storageBucket: "erizo-8eb3e.firebasestorage.app",
+        messagingSenderId: "806333927569",
+        appId: "1:806333927569:web:c956e3992e1a5e43fb6f30",
+        measurementId: "G-TMHZRMXQRJ"
     ));
   } else if(GetPlatform.isAndroid) {
     await Firebase.initializeApp(
       options: const FirebaseOptions(
-        apiKey: "AIzaSyCc3OCd5I2xSlnftZ4bFAbuCzMhgQHLivA",
-        appId: "1:491987943015:android:a6fb4303cc4bf3d18f1ec2",
-        messagingSenderId: "491987943015",
-        projectId: "stackmart-500c7",
+        apiKey: "AIzaSyA1iXb0MYX0dcSkWJEfIc2NJuURilb-jPE",
+        appId: "1:806333927569:android:2aab75b576d4d43ffb6f30",
+        messagingSenderId: "806333927569",
+        projectId: "erizo-8eb3e",
       ),
     );
   } else {
