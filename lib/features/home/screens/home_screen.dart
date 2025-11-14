@@ -46,6 +46,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/home/widgets/module_view.dart';
 import 'package:sixam_mart/features/parcel/screens/parcel_category_screen.dart';
+import 'package:sixam_mart/features/item/domain/models/item_model.dart';
+import 'package:sixam_mart/features/category/domain/models/category_model.dart';
+import 'package:sixam_mart/common/widgets/custom_image.dart';
+import 'package:sixam_mart/helper/price_converter.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -120,6 +124,15 @@ class _HomeScreenState extends State<HomeScreen> {
   bool searchBgShow = false;
   final GlobalKey _headerKey = GlobalKey();
 
+  // Map to store subcategories for each main category: categoryId -> List<CategoryModel>
+  final Map<int, List<CategoryModel>> _categorySubCategoriesMap = {};
+  // Map to store items for each subcategory: subCategoryId -> List<Item>
+  final Map<int, List<Item>> _subCategoryItemsMap = {};
+  // Set to track categories that are being fetched
+  final Set<int> _fetchingCategories = {};
+  // Set to track subcategories that are being fetched
+  final Set<int> _fetchingSubCategories = {};
+
   @override
   void initState() {
     super.initState();
@@ -185,13 +198,302 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> loadTaxiApis() async{
-   await Get.find<TaxiHomeController>().getTaxiBannerList(true);
-   await Get.find<TaxiHomeController>().getTopRatedCarList(1, true);
+    await Get.find<TaxiHomeController>().getTaxiBannerList(true);
+    await Get.find<TaxiHomeController>().getTopRatedCarList(1, true);
     if (AuthHelper.isLoggedIn()) {
       await Get.find<AddressController>().getAddressList();
       await Get.find<TaxiHomeController>().getTaxiCouponList(true);
       await Get.find<TaxiCartController>().getCarCartList();
     }
+  }
+
+  // Fetch subcategories for a main category
+  Future<void> _fetchSubCategoriesForCategory(int categoryId) async {
+    if (!_categorySubCategoriesMap.containsKey(categoryId) && !_fetchingCategories.contains(categoryId)) {
+      _fetchingCategories.add(categoryId);
+      if (mounted) setState(() {});
+
+      try {
+        List<CategoryModel>? subCategories = await Get.find<CategoryController>().categoryServiceInterface.getSubCategoryList(categoryId.toString());
+        if (subCategories != null && subCategories.isNotEmpty) {
+          _categorySubCategoriesMap[categoryId] = subCategories;
+          // Fetch items for each subcategory
+          for (var subCategory in subCategories) {
+            _fetchItemsForSubCategory(subCategory.id!);
+          }
+        } else {
+          _categorySubCategoriesMap[categoryId] = [];
+        }
+      } catch (e) {
+        _categorySubCategoriesMap[categoryId] = [];
+      } finally {
+        _fetchingCategories.remove(categoryId);
+        if (mounted) setState(() {});
+      }
+    }
+  }
+
+  // Fetch items for a subcategory
+  Future<void> _fetchItemsForSubCategory(int subCategoryId) async {
+    if (!_subCategoryItemsMap.containsKey(subCategoryId) && !_fetchingSubCategories.contains(subCategoryId)) {
+      _fetchingSubCategories.add(subCategoryId);
+      if (mounted) setState(() {});
+
+      try {
+        var itemModel = await Get.find<CategoryController>().categoryServiceInterface.getCategoryItemList(subCategoryId.toString(), 1, 'all');
+        if (itemModel != null && itemModel.items != null && itemModel.items!.isNotEmpty) {
+          // Limit to first 6 items for display
+          _subCategoryItemsMap[subCategoryId] = itemModel.items!.take(6).toList();
+        } else {
+          _subCategoryItemsMap[subCategoryId] = [];
+        }
+      } catch (e) {
+        _subCategoryItemsMap[subCategoryId] = [];
+      } finally {
+        _fetchingSubCategories.remove(subCategoryId);
+        if (mounted) setState(() {});
+      }
+    }
+  }
+
+  // Widget to build each category section with subcategories (Blinkit style)
+  Widget buildCategorySection(CategoryModel category) {
+    final categoryId = category.id;
+    final categoryName = category.name ?? 'Category';
+
+    // Fetch subcategories if not already fetched and not currently fetching
+    if (!_categorySubCategoriesMap.containsKey(categoryId) && !_fetchingCategories.contains(categoryId)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _fetchSubCategoriesForCategory(categoryId!);
+      });
+    }
+
+    final subCategories = _categorySubCategoriesMap[categoryId] ?? [];
+    final isLoading = _fetchingCategories.contains(categoryId) && !_categorySubCategoriesMap.containsKey(categoryId);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section header with title and View All (Blinkit style)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                categoryName,
+                style: robotoBold.copyWith(
+                  fontSize: 18,
+                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  Get.toNamed(RouteHelper.getCategoryItemRoute(categoryId, categoryName));
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'View All',
+                      style: robotoMedium.copyWith(
+                        fontSize: 14,
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      size: 12,
+                      color: Theme.of(context).primaryColor,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Subcategories list
+        isLoading
+            ? const SizedBox(
+          height: 180,
+          child: Center(
+            child: CircularProgressIndicator(),
+          ),
+        )
+            : subCategories.isEmpty
+            ? const SizedBox()
+            : SizedBox(
+          height: 180,
+          child: ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            scrollDirection: Axis.horizontal,
+            itemCount: subCategories.length,
+            itemBuilder: (context, index) {
+              final subCategory = subCategories[index];
+              final subCategoryName = subCategory.name ?? 'Subcategory';
+              final subCategoryId = subCategory.id;
+
+              // Get items for this subcategory
+              final items = _subCategoryItemsMap[subCategoryId] ?? [];
+              final isLoadingItems = _fetchingSubCategories.contains(subCategoryId) && !_subCategoryItemsMap.containsKey(subCategoryId);
+
+              // Get first item's image and price if available
+              final firstItem = items.isNotEmpty ? items[0] : null;
+              final itemImage = firstItem?.imageFullUrl;
+              final itemPrice = firstItem?.price;
+              final itemDiscount = firstItem?.discount ?? 0;
+              final itemDiscountType = firstItem?.discountType;
+
+              return GestureDetector(
+                onTap: () {
+                  Get.toNamed(RouteHelper.getCategoryItemRoute(subCategoryId, subCategoryName));
+                },
+                child: Container(
+                  width: 140,
+                  margin: EdgeInsets.only(right: index == subCategories.length - 1 ? 0 : 12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                        spreadRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Item image (Blinkit style - larger, rounded)
+                      Expanded(
+                        flex: 3,
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                          child: Stack(
+                            children: [
+                              if (isLoadingItems)
+                                Container(
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  color: Colors.grey.shade100,
+                                  child: const Center(
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
+                                )
+                              else if (itemImage != null && itemImage.isNotEmpty)
+                                CustomImage(
+                                  image: itemImage,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  fit: BoxFit.cover,
+                                )
+                              else
+                                Container(
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  color: Colors.grey.shade100,
+                                  child: Icon(
+                                    Icons.image_not_supported,
+                                    color: Colors.grey.shade400,
+                                    size: 40,
+                                  ),
+                                ),
+                              // Discount badge (if available)
+                              if (itemDiscount > 0 && firstItem != null)
+                                Positioned(
+                                  top: 8,
+                                  left: 8,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.red,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      itemDiscountType == 'percent'
+                                          ? '${itemDiscount.toStringAsFixed(0)}% OFF'
+                                          : '${PriceConverter.convertPrice(itemDiscount)} OFF',
+                                      style: robotoBold.copyWith(
+                                        fontSize: 10,
+                                        color: Colors.white,
+                                      ),
+                                      textDirection: TextDirection.ltr,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Subcategory name and price (Blinkit style)
+                      Expanded(
+                        flex: 2,
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // Subcategory name
+                              Text(
+                                subCategoryName,
+                                style: robotoMedium.copyWith(
+                                  fontSize: 13,
+                                  color: Theme.of(context).textTheme.bodyLarge?.color,
+                                  height: 1.2,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              // Price (if item available)
+                              if (itemPrice != null && firstItem != null)
+                                Row(
+                                  children: [
+                                    Text(
+                                      PriceConverter.convertPrice(
+                                        itemPrice,
+                                        discount: itemDiscount,
+                                        discountType: itemDiscountType,
+                                      ),
+                                      style: robotoBold.copyWith(
+                                        fontSize: 14,
+                                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                                      ),
+                                      textDirection: TextDirection.ltr,
+                                    ),
+                                    if (itemDiscount > 0) ...[
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        PriceConverter.convertPrice(itemPrice),
+                                        style: robotoRegular.copyWith(
+                                          fontSize: 11,
+                                          color: Colors.grey.shade600,
+                                          decoration: TextDecoration.lineThrough,
+                                        ),
+                                        textDirection: TextDirection.ltr,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
   }
 
   @override
@@ -228,6 +530,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   await Get.find<BannerController>().getPromotionalBannerList(true);
                   await Get.find<ItemController>().getDiscountedItemList(true, false, 'all');
                   await Get.find<CategoryController>().getCategoryList(true);
+                  // Clear subcategories cache when refreshing categories
+                  _categorySubCategoriesMap.clear();
+                  _subCategoryItemsMap.clear();
+                  _fetchingCategories.clear();
+                  _fetchingSubCategories.clear();
                   await Get.find<StoreController>().getPopularStoreList(true, 'all', false);
                   await Get.find<CampaignController>().getItemCampaignList(true);
                   Get.find<CampaignController>().getBasicCampaignList(true);
@@ -387,6 +694,18 @@ class _HomeScreenState extends State<HomeScreen> {
                             : isShop ? const ShopHomeScreen()
                             : isTaxi ? const TaxiHomeScreen()
                             : const SizedBox(),
+
+                        // === Add categories with subcategories ===
+                        GetBuilder<CategoryController>(builder: (categoryController) {
+                          if (categoryController.categoryList != null && categoryController.categoryList!.isNotEmpty) {
+                            return Column(
+                              children: categoryController.categoryList!.map((category) {
+                                return buildCategorySection(category);
+                              }).toList(),
+                            );
+                          }
+                          return const SizedBox();
+                        }),
 
                       ]) : ModuleView(splashController: splashController),
                     )),
