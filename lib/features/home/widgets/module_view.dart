@@ -1,6 +1,5 @@
 import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:sixam_mart/common/widgets/address_widget.dart';
-import 'package:sixam_mart/common/widgets/custom_ink_well.dart';
 import 'package:sixam_mart/features/banner/controllers/banner_controller.dart';
 import 'package:sixam_mart/features/location/controllers/location_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
@@ -31,47 +30,66 @@ class ModuleView extends StatelessWidget {
         return const BannerView(isFeatured: true);
       }),
 
-      splashController.moduleList != null ? splashController.moduleList!.isNotEmpty ? GridView.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3, mainAxisSpacing: Dimensions.paddingSizeSmall,
-          crossAxisSpacing: Dimensions.paddingSizeSmall, childAspectRatio: (1/1),
+      splashController.moduleList != null ? splashController.moduleList!.isNotEmpty ? SizedBox(
+        height: 122,
+        child: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(
+          Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall,
+          Dimensions.paddingSizeSmall, Dimensions.paddingSizeExtraSmall,
         ),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        scrollDirection: Axis.horizontal,
         itemCount: splashController.moduleList!.length,
-        shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
         itemBuilder: (context, index) {
-          return Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-              color: Theme.of(context).cardColor,
-              border: Border.all(color: Theme.of(context).primaryColor, width: 0.15),
-              boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: 0.1), spreadRadius: 1, blurRadius: 3)],
+          return InkWell(
+            onTap: () => splashController.switchModule(index, true),
+            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+            child: Container(
+            width: 90,
+            margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeExtraSmall,
+              vertical: Dimensions.paddingSizeSmall,
             ),
-            child: CustomInkWell(
-              onTap: () => splashController.switchModule(index, true),
-              radius: Dimensions.radiusDefault,
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+              color: Theme.of(context).cardColor,
+              border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.2), width: 1),
+              boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: 0.08), spreadRadius: 1, blurRadius: 6)],
+            ),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
 
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                  child: CustomImage(
-                    image: '${splashController.moduleList![index].iconFullUrl}',
-                    height: 50, width: 50,
+              Container(
+                height: 52, width: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: CustomImage(
+                      image: '${splashController.moduleList![index].iconFullUrl}',
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
 
-                Center(child: Text(
-                  splashController.moduleList![index].moduleName!,
-                  textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-                )),
+              Text(
+                splashController.moduleList![index].moduleName ?? '',
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+              ),
 
-              ]),
-            ),
+            ]),
+          ),
           );
         },
-      ) : Center(child: Padding(
+      )) : Center(child: Padding(
         padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall), child: Text('no_module_found'.tr),
       )) : ModuleShimmer(isEnabled: splashController.moduleList == null),
 
@@ -149,38 +167,43 @@ class ModuleShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3, mainAxisSpacing: Dimensions.paddingSizeSmall,
-        crossAxisSpacing: Dimensions.paddingSizeSmall, childAspectRatio: (1/1),
+    return SizedBox(
+      height: 122,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(
+          Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall,
+          Dimensions.paddingSizeSmall, Dimensions.paddingSizeExtraSmall,
+        ),
+        itemCount: 6,
+        itemBuilder: (context, index) {
+          return Container(
+            width: 90,
+            margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Dimensions.paddingSizeExtraSmall,
+              vertical: Dimensions.paddingSizeSmall,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+              color: Theme.of(context).cardColor,
+              boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
+            ),
+            child: Shimmer(
+              duration: const Duration(seconds: 2),
+              enabled: isEnabled,
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Container(
+                  height: 52, width: 52,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[300]),
+                ),
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+                Container(height: 12, width: 60, color: Colors.grey[300]),
+              ]),
+            ),
+          );
+        },
       ),
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      itemCount: 6,
-      shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-      itemBuilder: (context, index) {
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            color: Theme.of(context).cardColor,
-            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
-          ),
-          child: Shimmer(
-            duration: const Duration(seconds: 2),
-            enabled: isEnabled,
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-
-              Container(
-                height: 50, width: 50,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.radiusSmall), color: Colors.grey[300]),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-              Center(child: Container(height: 15, width: 50, color: Colors.grey[300])),
-
-            ]),
-          ),
-        );
-      },
     );
   }
 }

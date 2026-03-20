@@ -40,6 +40,7 @@ import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/item_view.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/common/widgets/paginated_list_view.dart';
+import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/web_menu_bar.dart';
 import 'package:sixam_mart/features/home/screens/web_new_home_screen.dart';
 import 'package:flutter/material.dart';
@@ -341,6 +342,40 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
 
                   /// Search Button
+                  !showMobileModule
+                      && splashController.configModel!.module == null
+                      && splashController.moduleList != null
+                      && splashController.moduleList!.length > 1
+                      ? SliverToBoxAdapter(
+                    child: Center(
+                      child: Container(
+                        width: Dimensions.webMaxWidth,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              const Color(0xFF3C006D),
+                              const Color(0xFF6A00D1),
+                            ],
+                          ),
+                          borderRadius: const BorderRadius.only(
+                            bottomLeft: Radius.circular(Dimensions.radiusExtraLarge),
+                            bottomRight: Radius.circular(Dimensions.radiusExtraLarge),
+                          ),
+                        ),
+                        padding: const EdgeInsets.only(
+                          left: Dimensions.paddingSizeSmall,
+                          right: Dimensions.paddingSizeSmall,
+                          top: Dimensions.paddingSizeExtraSmall,
+                          bottom: Dimensions.paddingSizeSmall,
+                        ),
+                        child: HomeModuleTabs(splashController: splashController),
+                      ),
+                    ),
+                  ) : const SliverToBoxAdapter(),
+
+                  /// Search Button
                   !showMobileModule && !isTaxi ? SliverPersistentHeader(
                     pinned: true,
                     delegate: SliverDelegate(callback: (val){}, child: Center(child: Container(
@@ -443,6 +478,81 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       });
     });
+  }
+}
+
+class HomeModuleTabs extends StatelessWidget {
+  final SplashController splashController;
+  const HomeModuleTabs({super.key, required this.splashController});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 92,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: splashController.moduleList!.length,
+        itemBuilder: (context, index) {
+          final module = splashController.moduleList![index];
+          final bool isSelected = splashController.module?.id == module.id;
+
+          return InkWell(
+            onTap: () => splashController.switchModule(index, true),
+            borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+            child: Container(
+              width: 82,
+              margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Dimensions.paddingSizeExtraSmall,
+                vertical: Dimensions.paddingSizeExtraSmall,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                color: isSelected
+                    ? Colors.white.withValues(alpha: 0.20)
+                    : Colors.black.withValues(alpha: 0.18),
+                border: Border.all(
+                  color: isSelected
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.25),
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    height: 36,
+                    width: 36,
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.95),
+                      shape: BoxShape.circle,
+                    ),
+                    child: CustomImage(
+                      image: '${module.iconFullUrl}',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    module.moduleName ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: robotoMedium.copyWith(
+                      fontSize: Dimensions.fontSizeExtraSmall,
+                      color: isSelected
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }
 

@@ -54,8 +54,16 @@ class _OnHoverState extends State<OnHover> {
   }
 
   void onEntered(bool isHovered) {
-    setState(() {
-      this.isHovered = isHovered;
+    if(this.isHovered == isHovered || !mounted) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if(!mounted || this.isHovered == isHovered) {
+        return;
+      }
+      setState(() {
+        this.isHovered = isHovered;
+      });
     });
   }
 }
