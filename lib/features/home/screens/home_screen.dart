@@ -483,7 +483,6 @@ class HomeModuleTabs extends StatelessWidget {
         itemBuilder: (context, index) {
           final module = splashController.moduleList![index];
           final bool isSelected = splashController.module?.id == module.id;
-          final IconData moduleIcon = _moduleTypeIcon(module.moduleType?.toString());
 
           return InkWell(
             onTap: () => splashController.switchModule(index, true),
@@ -545,7 +544,11 @@ class HomeModuleTabs extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(moduleIcon, size: 30, color: accentColor),
+                    child: _moduleTypeIconWidget(
+                      module.moduleType?.toString(),
+                      module.moduleName,
+                      accentColor,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -587,6 +590,19 @@ IconData _moduleTypeIcon(String? moduleType) {
     default:
       return Icons.apps_rounded;
   }
+}
+
+Widget _moduleTypeIconWidget(String? moduleType, String? moduleName, Color accentColor) {
+  final String normalizedType = (moduleType ?? '').toLowerCase();
+  final String normalizedName = (moduleName ?? '').toLowerCase();
+
+  if(normalizedType == AppConstants.food || normalizedName.contains('food')) {
+    return Image.asset(Images.iconBurger, fit: BoxFit.contain);
+  } else if(normalizedType == AppConstants.grocery || normalizedName.contains('grocery')) {
+    return Image.asset(Images.iconGrocery, fit: BoxFit.contain);
+  }
+
+  return Icon(_moduleTypeIcon(moduleType), size: 30, color: accentColor);
 }
 
 Color _moduleAccentColor(SplashController splashController) {
