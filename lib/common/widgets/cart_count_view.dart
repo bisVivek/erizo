@@ -26,6 +26,7 @@ class CartCountView extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             InkWell(
               onTap: cartController.isLoading ? null : () {
+                Get.find<ItemController>().markCartActionTap();
                 if (cartController.cartList[cartIndex].quantity! > 1) {
                   cartController.setDirectlyAddToCartIndex(index);
                   cartController.setQuantity(false, cartIndex, cartController.cartList[cartIndex].stock, cartController.cartList[cartIndex].item!.quantityLimit);
@@ -57,6 +58,7 @@ class CartCountView extends StatelessWidget {
 
             InkWell(
               onTap: cartController.isLoading ? null : () {
+                Get.find<ItemController>().markCartActionTap();
                 cartController.setDirectlyAddToCartIndex(index);
                 cartController.setQuantity(true, cartIndex, cartController.cartList[cartIndex].stock, cartController.cartList[cartIndex].quantityLimit);
               },
@@ -76,6 +78,7 @@ class CartCountView extends StatelessWidget {
         ),
       ) : InkWell(
         onTap: () {
+          Get.find<ItemController>().markCartActionTap();
           Get.find<ItemController>().itemDirectlyAddToCart(item, context);
         },
         child: child ?? Container(

@@ -85,6 +85,7 @@ class ItemController extends GetxController implements GetxService {
   
   int _imageSliderIndex = 0;
   int get imageSliderIndex => _imageSliderIndex;
+  DateTime? _lastCartActionTapTime;
   
   List<bool> _collapseVariation = [];
   List<bool> get collapseVariation => _collapseVariation;
@@ -505,6 +506,11 @@ class ItemController extends GetxController implements GetxService {
   String? getDiscountType(Item item) => item.storeDiscount == 0 ? item.discountType : 'percent';
 
   void navigateToItemPage(Item? item, BuildContext context, {bool inStore = false, bool isCampaign = false}) {
+    if(_lastCartActionTapTime != null && DateTime.now().difference(_lastCartActionTapTime!).inMilliseconds < 600) {
+      _lastCartActionTapTime = null;
+      return;
+    }
+
     if(Get.find<SplashController>().configModel!.moduleConfig!.module!.showRestaurantText! || item!.moduleType == 'food') {
       ResponsiveHelper.isMobile(context) ? Get.bottomSheet(
         ItemBottomSheet(item: item, inStorePage: inStore, isCampaign: isCampaign),
@@ -517,24 +523,60 @@ class ItemController extends GetxController implements GetxService {
     }
   }
 
-  void itemDirectlyAddToCart(Item? item, BuildContext context, {bool inStore = false, bool isCampaign = false}) {
+  void markCartActionTap() {
+    _lastCartActionTapTime = DateTime.now();
+  }
 
-    if (((item!.foodVariations != null && item.foodVariations!.isEmpty) && item.moduleType == AppConstants.food) || (item.variations != null && item.variations!.isEmpty && item.moduleType != AppConstants.food)) {
-      double price = item.price!;
-      double discount = item.discount!;
-      double discountPrice = PriceConverter.convertWithDiscount(price, discount, item.discountType)!;
+  void itemDirectlyAddToCart(Item? item, BuildContext context, {bool inStore = false, bool isCampaign = false}) {
+    if(item == null) {
+      return;
+    }
+
+    final bool isFood = item.moduleType == AppConstants.food;
+    final bool hasFoodVariations = item.foodVariations != null && item.foodVariations!.isNotEmpty;
+    final bool hasChoiceVariations = item.variations != null && item.variations!.isNotEmpty;
+
+    Variation? selectedVariation;
+    String variationType = '';
+    int? stock = item.stock;
+    double price = item.price ?? 0;
+
+    if(!isFood && hasChoiceVariations && item.choiceOptions != null && item.choiceOptions!.isNotEmpty) {
+      final List<String> variationList = [];
+      for(final ChoiceOptions option in item.choiceOptions!) {
+        if(option.options != null && option.options!.isNotEmpty) {
+          variationList.add(option.options!.first.replaceAll(' ', ''));
+        }
+      }
+      variationType = variationList.join('-');
+
+      for(final Variation variation in item.variations!) {
+        if(variation.type == variationType) {
+          selectedVariation = variation;
+          price = variation.price ?? price;
+          stock = variation.stock ?? stock;
+          break;
+        }
+      }
+    }
+
+    final bool canDirectAdd = (isFood && !hasFoodVariations) || (!isFood && !hasChoiceVariations) || (!isFood && selectedVariation != null);
+
+    if (canDirectAdd) {
+      double discount = item.discount ?? 0;
+      double discountPrice = PriceConverter.convertWithDiscount(price, discount, item.discountType) ?? price;
 
       CartModel cartModel = CartModel(
-        null, price, discount, [], [], (price - discountPrice), 1, [], [], isCampaign,
-        item.stock, item, item.quantityLimit,
+        null, price, discountPrice, selectedVariation != null ? [selectedVariation] : [], [], (price - discountPrice), 1, [], [], isCampaign,
+        stock, item, item.quantityLimit,
       );
 
       OnlineCart onlineCart = OnlineCart(
-        null, isCampaign ? null : item.id, isCampaign ? item.id : null, price.toString(),
-        '', null, ModuleHelper.getModuleConfig(item.moduleType).newVariation! ? [] : null,
+        null, isCampaign ? null : item.id, isCampaign ? item.id : null, discountPrice.toString(),
+        variationType, selectedVariation != null ? [selectedVariation] : [], ModuleHelper.getModuleConfig(item.moduleType).newVariation! ? [] : null,
         1, [], [], [], 'Item',
       );
-      if(Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && item.stock! <= 0){
+      if(Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && (stock ?? 0) <= 0){
         showCustomSnackBar('out_of_stock'.tr);
       }
       else if (Get.find<CartController>().existAnotherStoreItem(cartModel.item!.storeId, ModuleHelper.getModule() != null
