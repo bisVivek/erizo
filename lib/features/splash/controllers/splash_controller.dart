@@ -1,5 +1,6 @@
 import 'package:sixam_mart/common/enums/data_source_enum.dart';
 import 'package:sixam_mart/common/models/response_model.dart';
+import 'package:sixam_mart/common/controllers/theme_controller.dart';
 import 'package:sixam_mart/features/auth/controllers/auth_controller.dart';
 import 'package:sixam_mart/features/banner/controllers/banner_controller.dart';
 import 'package:sixam_mart/features/category/controllers/category_controller.dart';
@@ -27,6 +28,7 @@ import 'package:sixam_mart/features/splash/domain/services/splash_service_interf
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/helper/splash_route_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
+import 'package:flutter/material.dart';
 import 'package:universal_html/html.dart' as html;
 
 class SplashController extends GetxController implements GetxService {
@@ -195,6 +197,7 @@ class SplashController extends GetxController implements GetxService {
   Future<void> setModule(ModuleModel? module, {bool notify = true}) async {
     _module = module;
     splashServiceInterface.setModule(module);
+    _syncThemeWithModule(module);
     if(module != null) {
       if(_configModel != null) {
         _configModel!.moduleConfig!.module = Module.fromJson(_data!['module_config'][module.moduleType]);
@@ -223,6 +226,36 @@ class SplashController extends GetxController implements GetxService {
     }
     if(notify) {
       update();
+    }
+  }
+
+  void _syncThemeWithModule(ModuleModel? module) {
+    final ThemeController themeController = Get.find<ThemeController>();
+    final Color lightColor = _moduleLightColor(module?.moduleType?.toString());
+    final HSLColor hsl = HSLColor.fromColor(lightColor);
+    final Color darkColor = hsl
+        .withSaturation((hsl.saturation + 0.12).clamp(0.0, 1.0))
+        .withLightness((hsl.lightness - 0.30).clamp(0.0, 1.0))
+        .toColor();
+    themeController.changeTheme(lightColor, darkColor);
+  }
+
+  Color _moduleLightColor(String? moduleType) {
+    switch((moduleType ?? '').toLowerCase()) {
+      case AppConstants.food:
+        return const Color(0xFFE85454);
+      case AppConstants.ecommerce:
+        return const Color(0xFF4DA8FF);
+      case AppConstants.grocery:
+        return const Color(0xFF4DBA72);
+      case AppConstants.pharmacy:
+        return const Color(0xFF47B9D1);
+      case AppConstants.parcel:
+        return const Color(0xFFF4A340);
+      case AppConstants.taxi:
+        return const Color(0xFF8D6AE0);
+      default:
+        return const Color(0xFF039D55);
     }
   }
 

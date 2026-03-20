@@ -40,7 +40,6 @@ import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/item_view.dart';
 import 'package:sixam_mart/common/widgets/menu_drawer.dart';
 import 'package:sixam_mart/common/widgets/paginated_list_view.dart';
-import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/web_menu_bar.dart';
 import 'package:sixam_mart/features/home/screens/web_new_home_screen.dart';
 import 'package:flutter/material.dart';
@@ -209,6 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bool isShop = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.ecommerce;
       bool isGrocery = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.grocery;
       bool isTaxi = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.taxi;
+      Color accentColor = _moduleAccentColor(splashController);
 
       return GetBuilder<HomeController>(builder: (homeController) {
         return Scaffold(
@@ -276,10 +276,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     floating: true,
                     elevation: 0,
                     automaticallyImplyLeading: false,
-                    surfaceTintColor: Theme.of(context).colorScheme.surface,
-                    backgroundColor: ResponsiveHelper.isDesktop(context) ? Colors.transparent : Theme.of(context).colorScheme.surface,
+                    surfaceTintColor: accentColor.withValues(alpha: 0.08),
+                    backgroundColor: ResponsiveHelper.isDesktop(context) ? Colors.transparent : accentColor.withValues(alpha: 0.08),
                     title: Center(child: Container(
-                      width: Dimensions.webMaxWidth, height: Get.find<LocalizationController>().isLtr ? 60 : 70, color: Theme.of(context).colorScheme.surface,
+                      width: Dimensions.webMaxWidth, height: Get.find<LocalizationController>().isLtr ? 60 : 70, color: accentColor.withValues(alpha: 0.08),
                       child: Row(children: [
                         (splashController.module != null && splashController.configModel!.module == null && splashController.moduleList != null && splashController.moduleList!.length != 1) ? InkWell(
                           onTap: () {
@@ -350,20 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Center(
                       child: Container(
                         width: Dimensions.webMaxWidth,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              const Color(0xFF3C006D),
-                              const Color(0xFF6A00D1),
-                            ],
-                          ),
-                          borderRadius: const BorderRadius.only(
-                            bottomLeft: Radius.circular(Dimensions.radiusExtraLarge),
-                            bottomRight: Radius.circular(Dimensions.radiusExtraLarge),
-                          ),
-                        ),
+                        color: accentColor.withValues(alpha: 0.08),
                         padding: const EdgeInsets.only(
                           left: Dimensions.paddingSizeSmall,
                           right: Dimensions.paddingSizeSmall,
@@ -389,14 +376,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           margin: const EdgeInsets.symmetric(vertical: 3),
                           decoration: BoxDecoration(
                             color: Theme.of(context).cardColor,
-                            border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.2), width: 1),
+                            border: Border.all(color: accentColor.withValues(alpha: 0.35), width: 1),
                             borderRadius: BorderRadius.circular(25),
-                            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
+                            boxShadow: [BoxShadow(color: accentColor.withValues(alpha: 0.16), blurRadius: 8, spreadRadius: 0.5)],
                           ),
                           child: Row(children: [
                             Icon(
                               CupertinoIcons.search, size: 25,
-                              color: Theme.of(context).primaryColor,
+                              color: accentColor,
                             ),
                             const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                             Expanded(child: Text(
@@ -487,63 +474,90 @@ class HomeModuleTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color accentColor = _moduleAccentColor(splashController);
     return SizedBox(
-      height: 92,
+      height: 108,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: splashController.moduleList!.length,
         itemBuilder: (context, index) {
           final module = splashController.moduleList![index];
           final bool isSelected = splashController.module?.id == module.id;
+          final IconData moduleIcon = _moduleTypeIcon(module.moduleType?.toString());
 
           return InkWell(
             onTap: () => splashController.switchModule(index, true),
-            borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+            borderRadius: BorderRadius.circular(24),
             child: Container(
-              width: 82,
+              width: 98,
               margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
               padding: const EdgeInsets.symmetric(
                 horizontal: Dimensions.paddingSizeExtraSmall,
                 vertical: Dimensions.paddingSizeExtraSmall,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                color: isSelected
-                    ? Colors.white.withValues(alpha: 0.20)
-                    : Colors.black.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(24),
+                gradient: isSelected
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [accentColor.withValues(alpha: 0.95), accentColor.withValues(alpha: 0.75)],
+                      )
+                    : null,
+                color: isSelected ? null : accentColor.withValues(alpha: 0.10),
                 border: Border.all(
                   color: isSelected
-                      ? Colors.white
-                      : Colors.white.withValues(alpha: 0.25),
+                      ? Colors.transparent
+                      : accentColor.withValues(alpha: 0.35),
                   width: 1,
                 ),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: accentColor.withValues(alpha: 0.32),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
+                        ),
+                      ]
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    height: 36,
-                    width: 36,
-                    padding: const EdgeInsets.all(6),
+                    height: 56,
+                    width: 56,
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: Theme.of(context).cardColor,
                       shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    child: CustomImage(
-                      image: '${module.iconFullUrl}',
-                      fit: BoxFit.contain,
-                    ),
+                    child: Icon(moduleIcon, size: 30, color: accentColor),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     module.moduleName ?? '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                     style: robotoMedium.copyWith(
                       fontSize: Dimensions.fontSizeExtraSmall,
                       color: isSelected
                           ? Colors.white
-                          : Colors.white.withValues(alpha: 0.9),
+                          : Theme.of(context).textTheme.bodyLarge!.color,
                     ),
                   ),
                 ],
@@ -553,6 +567,48 @@ class HomeModuleTabs extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+IconData _moduleTypeIcon(String? moduleType) {
+  switch((moduleType ?? '').toLowerCase()) {
+    case AppConstants.food:
+      return Icons.fastfood_rounded;
+    case AppConstants.ecommerce:
+      return Icons.shopping_bag_rounded;
+    case AppConstants.grocery:
+      return Icons.local_grocery_store_rounded;
+    case AppConstants.pharmacy:
+      return Icons.local_pharmacy_rounded;
+    case AppConstants.parcel:
+      return Icons.local_shipping_rounded;
+    case AppConstants.taxi:
+      return Icons.local_taxi_rounded;
+    default:
+      return Icons.apps_rounded;
+  }
+}
+
+Color _moduleAccentColor(SplashController splashController) {
+  final String moduleType = splashController.module?.moduleType?.toString().toLowerCase() ?? '';
+
+  switch(moduleType) {
+    case AppConstants.food:
+      return const Color(0xFFFF6B6B); // light red
+    case AppConstants.ecommerce:
+      return const Color(0xFF5AB9FF); // light sky blue
+    case AppConstants.grocery:
+      return const Color(0xFF69D38D); // light green
+    case AppConstants.pharmacy:
+      return const Color(0xFF8EC5FF); // calm blue
+    case AppConstants.parcel:
+      return const Color(0xFFFFC26F); // soft orange
+    case AppConstants.taxi:
+      return const Color(0xFFB39DDB); // soft violet
+    default:
+      final int seed = (splashController.module?.id ?? 1) * 37;
+      final double hue = (seed % 360).toDouble();
+      return HSVColor.fromAHSV(1, hue, 0.45, 0.9).toColor();
   }
 }
 
