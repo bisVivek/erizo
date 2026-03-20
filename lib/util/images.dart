@@ -247,6 +247,8 @@ class Images {
   static const String addAddress = 'assets/image/trip_address.png';
   static const String success = 'assets/image/success.png';
   static const String checkMark = 'assets/image/check_mark.png';
+  static const String iconBurger = 'assets/image/icon-burger.png';
+  static const String iconGrocery = 'assets/image/icon-grocery.png';
   static const String referIconNew = 'assets/image/refer_icon_new.png';
   static const String navigationArrowIcon = 'assets/image/navigation_arrow.svg';
   static const String taxiPickup = 'assets/image/taxi_pickup.png';

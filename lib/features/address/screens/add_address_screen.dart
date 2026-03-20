@@ -406,8 +406,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
 
                                         CustomTextField(
                                           showTitle: true,
-                                          hintText: 'street_number'.tr,
-                                          titleText: '${'street_number'.tr} (${'optional'.tr})',
+                                          hintText: 'Area/Locality',
+                                          titleText: 'Area/Locality (${'optional'.tr})',
                                           showLabelText: false,
                                           inputType: TextInputType.streetAddress,
                                           focusNode: _streetNode,
@@ -686,8 +686,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                   SizedBox(height: widget.forGuest ? Dimensions.paddingSizeExtremeLarge : 0),
 
                   CustomTextField(
-                    labelText: '${'street_number'.tr} (${'optional'.tr})',
-                    titleText: 'write_street_number'.tr,
+                    labelText: 'Area/Locality (${'optional'.tr})',
+                    titleText: 'Write area/locality',
                     inputType: TextInputType.streetAddress,
                     focusNode: _streetNode,
                     nextFocus: _houseNode,

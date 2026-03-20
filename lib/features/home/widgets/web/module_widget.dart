@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
+import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 
@@ -55,9 +56,9 @@ class ModuleWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                         child: SizedBox(
                           height: 25,
-                          child: CustomImage(
-                            image: '${splashController.moduleList![index].iconFullUrl}',
-                            height: 30, width: 30, fit: BoxFit.contain,
+                          child: _moduleIconWidget(
+                            splashController.moduleList![index].moduleType,
+                            splashController.moduleList![index].iconFullUrl,
                           ),
                         ),
                       ),
@@ -71,4 +72,21 @@ class ModuleWidget extends StatelessWidget {
       ) : const SizedBox();
     });
   }
+}
+
+Widget _moduleIconWidget(String? moduleType, String? iconFullUrl) {
+  final String normalizedType = (moduleType ?? '').toLowerCase();
+
+  if(normalizedType == 'food') {
+    return Image.asset(Images.iconBurger, height: 30, width: 30, fit: BoxFit.contain);
+  } else if(normalizedType == 'grocery') {
+    return Image.asset(Images.iconGrocery, height: 30, width: 30, fit: BoxFit.contain);
+  }
+
+  return CustomImage(
+    image: '$iconFullUrl',
+    height: 30,
+    width: 30,
+    fit: BoxFit.contain,
+  );
 }
