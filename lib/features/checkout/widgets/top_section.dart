@@ -228,7 +228,7 @@ class TopSection extends StatelessWidget {
                 const SizedBox(width: Dimensions.paddingSizeDefault),
 
                 Get.find<SplashController>().configModel!.takeawayStatus == 1 && checkoutController.store!.takeAway! ? DeliveryOptionButtonWidget(
-                  value: 'take_away', title: 'take_away'.tr, charge: deliveryCharge, isFree: true,  fromWeb: true, total: total,
+                  value: 'take_away', title: 'self_pickup'.tr, charge: deliveryCharge, isFree: true,  fromWeb: true, total: total,
                   deliveryChargeForView: deliveryChargeForView, badWeatherCharge: badWeatherCharge, extraChargeForToolTip: extraChargeForToolTip,
                 ) : const SizedBox(),
               ]),

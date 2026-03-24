@@ -9,19 +9,18 @@ import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 
-// class SplashRouteHelper{
-
+extension SplashRouteHelper on SplashController {
   void route({NotificationBodyModel? body}) {
     double? minimumVersion = _getMinimumVersion();
     bool isMaintenanceMode = Get.find<SplashController>().configModel!.maintenanceMode!;
     bool needsUpdate = AppConstants.appVersion < minimumVersion!;
 
-    if(needsUpdate || isMaintenanceMode) {
+    if (needsUpdate || isMaintenanceMode) {
       Get.offNamed(RouteHelper.getUpdateRoute(needsUpdate));
-    }else if(!GetPlatform.isWeb){
-      if(body != null) {
+    } else if (!GetPlatform.isWeb) {
+      if (body != null) {
         _forNotificationRouteProcess(body);
-      }else {
+      } else {
         _handleUserRouting();
       }
     }
@@ -43,7 +42,7 @@ import 'package:sixam_mart/util/app_constants.dart';
       NotificationType.order: () => Get.toNamed(RouteHelper.getOrderDetailsRoute(notificationBody!.orderId, fromNotification: true)),
       NotificationType.block: () => Get.offNamed(RouteHelper.getSignInRoute(RouteHelper.notification)),
       NotificationType.unblock: () => Get.offNamed(RouteHelper.getSignInRoute(RouteHelper.notification)),
-      NotificationType.message: () =>  Get.toNamed(RouteHelper.getChatRoute(notificationBody: notificationBody, conversationID: notificationBody!.conversationId, fromNotification: true)),
+      NotificationType.message: () => Get.toNamed(RouteHelper.getChatRoute(notificationBody: notificationBody, conversationID: notificationBody!.conversationId, fromNotification: true)),
       NotificationType.otp: () => null,
       NotificationType.add_fund: () => Get.toNamed(RouteHelper.getWalletRoute(fromNotification: true)),
       NotificationType.referral_earn: () => Get.toNamed(RouteHelper.getWalletRoute(fromNotification: true)),
@@ -58,7 +57,7 @@ import 'package:sixam_mart/util/app_constants.dart';
   Future<void> _forLoggedInUserRouteProcess() async {
     Get.find<AuthController>().updateToken();
     if (AddressHelper.getUserAddressFromSharedPref() != null) {
-      if(Get.find<SplashController>().module != null) {
+      if (Get.find<SplashController>().module != null) {
         await Get.find<FavouriteController>().getFavouriteList();
       }
       Get.offNamed(RouteHelper.getInitialRoute(fromSplash: true));
@@ -68,9 +67,9 @@ import 'package:sixam_mart/util/app_constants.dart';
   }
 
   void _newlyRegisteredRouteProcess() {
-    if(AppConstants.languages.length > 1) {
+    if (AppConstants.languages.length > 1) {
       Get.offNamed(RouteHelper.getLanguageRoute('splash'));
-    }else {
+    } else {
       Get.offNamed(RouteHelper.getOnBoardingRoute());
     }
   }
@@ -95,4 +94,4 @@ import 'package:sixam_mart/util/app_constants.dart';
       _forGuestUserRouteProcess();
     }
   }
-// }
+}

@@ -1,7 +1,7 @@
 name: sixam_mart
 description: A Multi-vendor1 Food. Grocery, eCommerce, Pharmacy & Parcel service.
 publish_to: 'none' #
-version: 1.0.0+1
+version: 1.0.0+11
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -86,6 +86,7 @@ dev_dependencies:
   flutter_lints: ^4.0.0
   drift_dev: ^2.21.2
   build_runner: ^2.4.13
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -107,3 +108,13 @@ flutter:
           weight: 700
         - asset: assets/font/Roboto-Black.ttf
           weight: 900
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/image/app_icon.png
+  adaptive_icon_background: '#FFFFFF'
+  adaptive_icon_foreground: assets/image/app_icon_foreground.png
+  # Safe padding is already in app_icon_foreground.png; default 16% inset shrinks the logo too much.
+  adaptive_icon_foreground_inset: 0
+  remove_alpha_ios: true

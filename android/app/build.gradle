@@ -31,7 +31,9 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace "com.erizo.user"
-    compileSdk 35
+    compileSdk 36
+    // NDK r28+ links 16 KB–aligned ELF segments by default (Play 16 KB page-size requirement).
+    ndkVersion "28.2.13676358"
 
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -49,7 +51,7 @@ android {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId "com.erizo.user"
         minSdkVersion flutter.minSdkVersion
-        targetSdkVersion 35
+        targetSdkVersion 36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
@@ -57,10 +59,10 @@ android {
 
     signingConfigs {
         release {
-            keyAlias 'groceries'
-            keyPassword 'Mali@123Gluu'
+            keyAlias 'upload'
+            keyPassword '123456'
             storeFile file('C:\\Users\\Acer\\Desktop\\Erizo\\erizo\\upload-keystore.jks')
-            storePassword 'Mali@123Gluu'
+            storePassword '123456'
         }
     }
 
