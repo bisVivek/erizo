@@ -140,7 +140,20 @@ class AuthRepository implements AuthRepositoryInterface{
         FirebaseMessaging.instance.subscribeToTopic('zone_${AddressHelper.getUserAddressFromSharedPref()!.zoneId}_customer');
       }
     }
-    return await apiClient.postData(AppConstants.tokenUri, {"_method": "put", "cm_firebase_token": notificationDeviceToken.isNotEmpty ? notificationDeviceToken : deviceToken}, handleError: false);
+    final String? tokenToSend = notificationDeviceToken.isNotEmpty ? notificationDeviceToken : deviceToken;
+    if (kDebugMode) {
+      debugPrint('[FCM] updateToken() sending token to backend: $tokenToSend');
+    }
+    final response = await apiClient.postData(
+      AppConstants.tokenUri,
+      {"_method": "put", "cm_firebase_token": tokenToSend},
+      handleError: false,
+    );
+    if (kDebugMode) {
+      debugPrint('[FCM] updateToken() response: ${response.statusCode} ${response.statusText}');
+      debugPrint('[FCM] updateToken() body: ${response.body}');
+    }
+    return response;
   }
 
   @override

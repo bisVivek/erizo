@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/features/cart/controllers/cart_controller.dart';
 import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
+import 'package:sixam_mart/features/search/controllers/search_controller.dart' as search;
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/checkout/domain/models/place_order_body_model.dart';
 import 'package:sixam_mart/features/cart/domain/models/cart_model.dart';
@@ -20,6 +21,7 @@ import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/features/checkout/screens/checkout_screen.dart';
 import 'package:sixam_mart/features/item/screens/item_details_screen.dart';
 import 'package:sixam_mart/features/item/widgets/item_title_view_widget.dart';
+import 'package:sixam_mart/features/home/widgets/components/item_that_you_love_card_widget.dart';
 
 class DetailsWebViewWidget extends StatelessWidget {
   final CartModel? cartModel;
@@ -117,6 +119,41 @@ class DetailsWebViewWidget extends StatelessWidget {
                             const SizedBox(height: Dimensions.paddingSizeLarge),
                           ],
                         ) : const SizedBox(),
+
+                        GetBuilder<search.SearchController>(builder: (searchController) {
+                          final List<Item> matches = (searchController.searchItemList ?? [])
+                              .where((it) => it.id != itemController.item?.id)
+                              .toList();
+
+                          if(matches.isEmpty) {
+                            return const SizedBox();
+                          }
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Matching products', style: robotoMedium),
+                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                              SizedBox(
+                                height: 210,
+                                child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: matches.length > 12 ? 12 : matches.length,
+                                  itemBuilder: (context, index) {
+                                    return SizedBox(
+                                      width: 190,
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+                                        child: ItemThatYouLoveCard(item: matches[index], index: index),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              const SizedBox(height: Dimensions.paddingSizeLarge),
+                            ],
+                          );
+                        }),
 
                         (itemController.item!.nutritionsName != null && itemController.item!.nutritionsName!.isNotEmpty) ? Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

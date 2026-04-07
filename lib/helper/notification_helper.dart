@@ -25,6 +25,9 @@ import 'package:sixam_mart/features/notification/widgets/notifiation_popup_dialo
 class NotificationHelper {
 
   static Future<void> initialize(FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin) async {
+    if (kDebugMode) {
+      debugPrint('[FCM] NotificationHelper.initialize() called');
+    }
     var androidInitialize = const AndroidInitializationSettings('notification_icon');
     var iOSInitialize = const DarwinInitializationSettings();
     var initializationsSettings = InitializationSettings(android: androidInitialize, iOS: iOSInitialize);
@@ -62,7 +65,10 @@ class NotificationHelper {
 
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       if (kDebugMode) {
-        print("onMessage: ${message.data['type']}/${message.data}");
+        debugPrint('[FCM] onMessage received');
+        debugPrint('[FCM] messageId: ${message.messageId}');
+        debugPrint('[FCM] notification: ${message.notification?.title} | ${message.notification?.body}');
+        debugPrint('[FCM] data: ${message.data}');
       }
       if(message.data['type'] == 'demo_reset') {
         Get.dialog(const DemoResetDialogWidget(), barrierDismissible: false);
@@ -148,7 +154,9 @@ class NotificationHelper {
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       if (kDebugMode) {
-        print("onOpenApp: ${message.data}");
+        debugPrint('[FCM] onMessageOpenedApp received');
+        debugPrint('[FCM] messageId: ${message.messageId}');
+        debugPrint('[FCM] data: ${message.data}');
       }
       try{
         if(message.data.isNotEmpty) {
@@ -172,9 +180,24 @@ class NotificationHelper {
         }
       }catch (_) {}
     });
+
+    FirebaseMessaging.instance.getToken().then((token) {
+      if (kDebugMode) {
+        debugPrint('[FCM] current device token: $token');
+      }
+    });
+
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+      if (kDebugMode) {
+        debugPrint('[FCM] token refreshed: $newToken');
+      }
+    });
   }
 
   static Future<void> showNotification(RemoteMessage message, FlutterLocalNotificationsPlugin fln) async {
+    if (kDebugMode) {
+      debugPrint('[FCM] showNotification() called with data: ${message.data}');
+    }
     if(!GetPlatform.isIOS) {
       String? title;
       String? body;
@@ -315,7 +338,9 @@ class NotificationHelper {
 @pragma('vm:entry-point')
 Future<dynamic> myBackgroundMessageHandler(RemoteMessage message) async {
   if (kDebugMode) {
-    print("onBackground: ${message.data}");
+    debugPrint('[FCM] onBackground received');
+    debugPrint('[FCM] messageId: ${message.messageId}');
+    debugPrint('[FCM] data: ${message.data}');
   }
 }
 

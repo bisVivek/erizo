@@ -28,6 +28,11 @@ class ItemThatYouLoveCard extends StatelessWidget {
   Widget build(BuildContext context) {
     double? discount = item.storeDiscount == 0 ? item.discount : item.storeDiscount;
     String? discountType = item.storeDiscount == 0 ? item.discountType : 'percent';
+    final double basePrice = Get.find<ItemController>().getStartingPrice(item) ?? 0;
+    final double discountedPrice = (discount != null && discountType != null && discount > 0)
+        ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
+        : basePrice;
+    final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
     return OnHover(
       isItem: true,
       child: Container(
@@ -106,47 +111,94 @@ class ItemThatYouLoveCard extends StatelessWidget {
                   flex: Get.find<LocalizationController>().isLtr ? 3 : 4,
                   child: Padding(
                     padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final bool compact = constraints.maxHeight < 80;
 
-                      Text(item.name ?? '', style: robotoBold),
+                        Widget priceRow() {
+                          return Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              item.discount != null && item.discount! > 0 ? Text(
+                                PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(item)),
+                                style: robotoMedium.copyWith(
+                                  fontSize: Dimensions.fontSizeExtraSmall,
+                                  color: Theme.of(context).disabledColor,
+                                  decoration: TextDecoration.lineThrough,
+                                ),
+                                textDirection: TextDirection.ltr,
+                              ) : const SizedBox(),
+                              SizedBox(width: item.discount != null && item.discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
+                              Text(
+                                PriceConverter.convertPrice(
+                                  Get.find<ItemController>().getStartingPrice(item),
+                                  discount: item.discount,
+                                  discountType: item.discountType,
+                                ),
+                                textDirection: TextDirection.ltr,
+                                style: robotoMedium,
+                              ),
+                            ],
+                          );
+                        }
 
-                      if(item.ratingCount! > 0)
-                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              item.name ?? '',
+                              style: robotoBold,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                            ),
 
-                        Icon(Icons.star, size: 15, color: Theme.of(context).primaryColor),
-                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                            if(!compact) ...[
+                              const SizedBox(height: 4),
+                              if(item.ratingCount! > 0)
+                                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                  Icon(Icons.star, size: 15, color: Theme.of(context).primaryColor),
+                                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                                  Text(item.avgRating!.toStringAsFixed(1), style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
+                                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                                  Text("(${item.ratingCount})", style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor)),
+                                ]),
 
-                        Text(item.avgRating!.toStringAsFixed(1), style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                              (Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && item.unitType != null) ? Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  item.unitType ?? '',
+                                  style: robotoRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeExtraSmall),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ) : const SizedBox(),
+                            ],
 
-                        Text("(${item.ratingCount})", style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor)),
-                      ]),
+                            const SizedBox(height: 4),
+                            priceRow(),
 
-                      (Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && item.unitType != null) ? Text(
-                        item.unitType ?? '',
-                        style: robotoRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeExtraSmall),
-                      ) : const SizedBox(),
-
-                      Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-
-                        item.discount != null && item.discount! > 0 ? Text(
-                          PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(item)),
-                          style: robotoMedium.copyWith(
-                            fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor,
-                            decoration: TextDecoration.lineThrough,
-                          ), textDirection: TextDirection.ltr,
-                        ) : const SizedBox(),
-                        SizedBox(width: item.discount != null && item.discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-
-                        Text(
-                          PriceConverter.convertPrice(
-                            Get.find<ItemController>().getStartingPrice(item), discount: item.discount,
-                            discountType: item.discountType,
-                          ),
-                          textDirection: TextDirection.ltr, style: robotoMedium,
-                        ),
-                      ]),
-                    ]),
+                            if(discount != null && discount > 0 && savedAmount > 0) Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                                style: robotoMedium.copyWith(
+                                  fontSize: Dimensions.fontSizeExtraSmall,
+                                  color: Theme.of(context).primaryColor,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textDirection: TextDirection.ltr,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ]);

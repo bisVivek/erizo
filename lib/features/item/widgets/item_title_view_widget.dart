@@ -49,6 +49,11 @@ class ItemTitleViewWidget extends StatelessWidget {
 
     double? discount = Get.find<ItemController>().item!.discount;
     String? discountType = Get.find<ItemController>().item!.discountType;
+    final double basePrice = startingPrice ?? 0;
+    final double discountedPrice = (discount != null && discountType != null && discount > 0)
+        ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
+        : basePrice;
+    final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
 
     return ResponsiveHelper.isDesktop(context) ? GetBuilder<ItemController>(builder: (itemController){
       return Column(
@@ -190,6 +195,19 @@ class ItemTitleViewWidget extends StatelessWidget {
               style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge), textDirection: TextDirection.ltr,
             ),
           ]),
+          if(discount != null && discount > 0 && savedAmount > 0) Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+              style: robotoMedium.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: Theme.of(context).primaryColor,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textDirection: TextDirection.ltr,
+            ),
+          ),
 
         ],);
     }) : Container(

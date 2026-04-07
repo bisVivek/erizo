@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/cart/controllers/cart_controller.dart';
 import 'package:sixam_mart/features/item/controllers/item_controller.dart';
+import 'package:sixam_mart/features/search/controllers/search_controller.dart' as search;
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/checkout/domain/models/place_order_body_model.dart';
 import 'package:sixam_mart/features/cart/domain/models/cart_model.dart';
@@ -23,6 +24,7 @@ import 'package:sixam_mart/features/item/widgets/details_app_bar_widget.dart';
 import 'package:sixam_mart/features/item/widgets/details_web_view_widget.dart';
 import 'package:sixam_mart/features/item/widgets/item_image_view_widget.dart';
 import 'package:sixam_mart/features/item/widgets/item_title_view_widget.dart';
+import 'package:sixam_mart/features/home/widgets/components/item_that_you_love_card_widget.dart';
 
 class ItemDetailsScreen extends StatefulWidget {
   final Item? item;
@@ -38,6 +40,9 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
   final Size size = Get.size;
   final GlobalKey<ScaffoldMessengerState> _globalKey = GlobalKey();
   final GlobalKey<DetailsAppBarWidgetState> _key = GlobalKey();
+  final TextEditingController _matchingSearchController = TextEditingController();
+  bool _didAutoSearch = false;
+  int _matchingVisibleCount = 6;
 
   @override
   void initState() {
@@ -45,6 +50,13 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
 
     Get.find<ItemController>().getProductDetails(widget.item!);
     Get.find<ItemController>().setSelect(0, false);
+    _matchingSearchController.text = widget.item?.name ?? '';
+  }
+
+  @override
+  void dispose() {
+    _matchingSearchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -121,6 +133,22 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                       : itemController.quantity, listOfAddOnId, addOnsList, listOfAddOnQty, 'Item'
               );
               priceWithAddons = priceWithQuantity + (Get.find<SplashController>().configModel!.moduleConfig!.module!.addOn! ? addonsCost : 0);
+            }
+
+            if(!_didAutoSearch && itemController.item != null) {
+              _didAutoSearch = true;
+              final String q = (itemController.item?.name ?? _matchingSearchController.text).trim();
+              if(q.isNotEmpty) {
+                _matchingVisibleCount = 6;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  try {
+                    final search.SearchController sc = Get.find<search.SearchController>();
+                    sc.setSearchMode(true, canUpdate: false);
+                    sc.setStore(false);
+                    sc.searchData(q, true);
+                  } catch (_) {}
+                });
+              }
             }
 
             return Scaffold(
@@ -286,6 +314,98 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                             const SizedBox(height: Dimensions.paddingSizeLarge),
                           ],
                         ) : const SizedBox(),
+
+                        GetBuilder<search.SearchController>(builder: (searchController) {
+                          final List<Item> matches = (searchController.searchItemList ?? [])
+                              .where((it) => it.id != itemController.item?.id)
+                              .toList();
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Matching products', style: robotoMedium),
+                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                              TextField(
+                                controller: _matchingSearchController,
+                                textInputAction: TextInputAction.search,
+                                onSubmitted: (value) {
+                                  final String q = value.trim();
+                                  if(q.isNotEmpty) {
+                                    setState(() {
+                                      _matchingVisibleCount = 6;
+                                    });
+                                    searchController.searchData(q, true);
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  hintText: 'search'.tr,
+                                  isDense: true,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                  ),
+                                  prefixIcon: const Icon(Icons.search),
+                                ),
+                              ),
+                              const SizedBox(height: Dimensions.paddingSizeSmall),
+                              if(searchController.searchItemList == null) Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+                                  child: SizedBox(
+                                    height: 20, width: 20,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).primaryColor),
+                                  ),
+                                ),
+                              ) else if(matches.isEmpty) Padding(
+                                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+                                child: Text(
+                                  'No matching products found',
+                                  style: robotoRegular.copyWith(color: Theme.of(context).disabledColor),
+                                ),
+                              ) else Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  GridView.builder(
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      crossAxisSpacing: Dimensions.paddingSizeSmall,
+                                      mainAxisSpacing: Dimensions.paddingSizeSmall,
+                                      childAspectRatio: 0.78,
+                                    ),
+                                    itemCount: (_matchingVisibleCount > matches.length) ? matches.length : _matchingVisibleCount,
+                                    itemBuilder: (context, index) {
+                                      return ItemThatYouLoveCard(item: matches[index], index: index);
+                                    },
+                                  ),
+                                  if(_matchingVisibleCount < matches.length) Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+                                      child: OutlinedButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            _matchingVisibleCount = _matchingVisibleCount + 6;
+                                          });
+                                        },
+                                        style: OutlinedButton.styleFrom(
+                                          side: BorderSide(color: Theme.of(context).primaryColor),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'Load more',
+                                          style: robotoMedium.copyWith(color: Theme.of(context).primaryColor),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: Dimensions.paddingSizeLarge),
+                            ],
+                          );
+                        }),
 
                         (widget.item!.nutritionsName != null && widget.item!.nutritionsName!.isNotEmpty) ? Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

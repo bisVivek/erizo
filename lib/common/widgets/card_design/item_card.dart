@@ -31,6 +31,11 @@ class ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     double? discount = item.discount;
     String? discountType = item.discountType;
+    final double basePrice = Get.find<ItemController>().getStartingPrice(item) ?? 0;
+    final double discountedPrice = (discount != null && discountType != null && discount > 0)
+        ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
+        : basePrice;
+    final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
 
     return OnHover(
       isItem: true,
@@ -174,6 +179,19 @@ class ItemCard extends StatelessWidget {
                                 discountType: discountType,
                               ),
                               textDirection: TextDirection.ltr, style: robotoMedium,
+                            ),
+                            if(discount != null && discount > 0 && savedAmount > 0) Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                                style: robotoMedium.copyWith(
+                                  fontSize: Dimensions.fontSizeExtraSmall,
+                                  color: Theme.of(context).primaryColor,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textDirection: TextDirection.ltr,
+                              ),
                             ),
 
                             const SizedBox(height: Dimensions.paddingSizeExtraSmall),

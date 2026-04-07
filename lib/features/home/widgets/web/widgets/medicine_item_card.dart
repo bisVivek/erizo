@@ -27,6 +27,11 @@ class MedicineItemCard extends StatelessWidget {
     bool isShop = Get.find<SplashController>().module != null && Get.find<SplashController>().module!.moduleType.toString() == AppConstants.ecommerce;
     double? discount = item.discount;
     String? discountType = item.discountType;
+    final double basePrice = Get.find<ItemController>().getStartingPrice(item) ?? 0;
+    final double discountedPrice = (discount != null && discountType != null && discount > 0)
+        ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
+        : basePrice;
+    final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
 
     return OnHover(
       isItem: true,
@@ -150,6 +155,19 @@ class MedicineItemCard extends StatelessWidget {
                             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
                           ) : const SizedBox(),
                         ]),
+                      ),
+                      if(item.discount != null && item.discount! > 0 && savedAmount > 0) Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                          style: robotoMedium.copyWith(
+                            fontSize: Dimensions.fontSizeExtraSmall,
+                            color: Theme.of(context).primaryColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: TextDirection.ltr,
+                        ),
                       ),
                     ],
                     ),

@@ -63,8 +63,8 @@ class ItemWidget extends StatelessWidget {
       discountType = store!.discount != null ? store!.discount!.discountType : 'percent';
       isAvailable = store!.open == 1 && store!.active!;
     }else {
-      discount = item!.discount;
-      discountType = item!.discountType;
+      discount = item!.discount ?? 0;
+      discountType = item!.discountType ?? 'percent';
       isAvailable = DateConverter.isAvailable(item!.availableTimeStarts, item!.availableTimeEnds);
     }
 
@@ -73,9 +73,16 @@ class ItemWidget extends StatelessWidget {
         Container(
           margin: ResponsiveHelper.isDesktop(context) ? null : const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
             color: Theme.of(context).cardColor,
-            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 12,
+                spreadRadius: 0,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: CustomInkWell(
             onTap: () {
@@ -106,10 +113,26 @@ class ItemWidget extends StatelessWidget {
                 Get.find<ItemController>().navigateToItemPage(item, context, inStore: inStore, isCampaign: isCampaign);
               }
             },
-            radius: Dimensions.radiusDefault,
+            radius: Dimensions.radiusLarge,
             padding: ResponsiveHelper.isDesktop(context) ? EdgeInsets.all(fromCartSuggestion ? Dimensions.paddingSizeExtraSmall : Dimensions.paddingSizeSmall) : const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
             child: TextHover(
               builder: (hovered) {
+                final double basePrice = isStore ? 0 : (item?.price ?? 0);
+                final double discountedPrice = (!isStore && discount != null && discountType != null && discount! > 0)
+                    ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
+                    : basePrice;
+                final double savedAmount = (basePrice - discountedPrice) > 0
+                    ? PriceConverter.toFixed(basePrice - discountedPrice)
+                    : 0;
+
+                final String discountLabel = (!isStore && discount != null && discountType != null && discount! > 0)
+                    ? PriceConverter.percentageCalculation(
+                      basePrice.toString(),
+                      discount!.toStringAsFixed(0),
+                      discountType!,
+                    )
+                    : '';
+
                 return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
 
                   Expanded(child: Padding(
@@ -151,13 +174,17 @@ class ItemWidget extends StatelessWidget {
                       const SizedBox(width: Dimensions.paddingSizeSmall),
 
                       Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
 
                           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                             Flexible(
                               child: Text(
                                 isStore ? store!.name! : item!.name!,
-                                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
                                 maxLines: 1, overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -167,9 +194,17 @@ class ItemWidget extends StatelessWidget {
                                 ? Image.asset(item != null && item!.veg == 0 ? Images.nonVegImage : Images.vegImage,
                                 height: 10, width: 10, fit: BoxFit.contain) : const SizedBox(),
 
-                            (Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && item != null && item!.unitType != null) ? Text(
-                              '(${ item!.unitType ?? ''})',
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
+                            (!isStore && Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && item != null && item!.unitType != null) ? Padding(
+                              padding: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall),
+                              child: Text(
+                                '(${ item!.unitType ?? ''})',
+                                style: robotoRegular.copyWith(
+                                  fontSize: Dimensions.fontSizeExtraSmall,
+                                  color: Theme.of(context).hintColor,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ) : const SizedBox(),
 
                             SizedBox(width: item!.isStoreHalalActive! && item!.isHalalItem! ? Dimensions.paddingSizeExtraSmall : 0),
@@ -181,49 +216,52 @@ class ItemWidget extends StatelessWidget {
                           ]),
                           const SizedBox(height: 3),
 
-                          inStore ? const SizedBox() : (isStore ? store!.address != null : item!.storeName != null) ? Text(
-                            isStore ? store!.address ?? '' : item!.storeName ?? '',
-                            style: robotoRegular.copyWith(
-                              fontSize: Dimensions.fontSizeExtraSmall,
-                              color: Theme.of(context).disabledColor,
-                            ),
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
-                          ) : const SizedBox(),
-
-                          (genericName.isNotEmpty) ? Flexible(
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 5.0),
-                              child: Text(
-                                genericName,
-                                style: robotoMedium.copyWith(
-                                  fontSize: Dimensions.fontSizeSmall,
-                                  color: Theme.of(context).disabledColor,
-                                ),
-                                maxLines: 1, overflow: TextOverflow.ellipsis,
+                          if(desktop || isStore) ...[
+                            inStore ? const SizedBox() : (isStore ? store!.address != null : item!.storeName != null) ? Text(
+                              isStore ? store!.address ?? '' : item!.storeName ?? '',
+                              style: robotoRegular.copyWith(
+                                fontSize: Dimensions.fontSizeExtraSmall,
+                                color: Theme.of(context).disabledColor,
                               ),
-                            ),
-                          ) : const SizedBox(),
-                          SizedBox(height: ((desktop || isStore) && (isStore ? store!.address != null : item!.storeName != null)) ? 3 : 3),
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                            ) : const SizedBox(),
 
-                          !isStore && (item!.ratingCount! > 0) ? Row(children: [
+                            (genericName.isNotEmpty) ? Flexible(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 5.0),
+                                child: Text(
+                                  genericName,
+                                  style: robotoMedium.copyWith(
+                                    fontSize: Dimensions.fontSizeSmall,
+                                    color: Theme.of(context).disabledColor,
+                                  ),
+                                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ) : const SizedBox(),
 
-                            Icon(Icons.star, size: 16, color: Theme.of(context).primaryColor),
-                            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                            SizedBox(height: ((desktop || isStore) && (isStore ? store!.address != null : item!.storeName != null)) ? 3 : 3),
 
-                            Text(
-                              item!.avgRating!.toStringAsFixed(1),
-                              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-                            ),
-                            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                            !isStore && (item!.ratingCount! > 0) ? Row(children: [
 
-                            Text(
-                              '(${item!.ratingCount})',
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-                            ),
+                              Icon(Icons.star, size: 16, color: Theme.of(context).primaryColor),
+                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                          ]) : const SizedBox(),
+                              Text(
+                                item!.avgRating!.toStringAsFixed(1),
+                                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                              ),
+                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                          SizedBox(height: (!isStore && desktop) || (!isStore && (item!.ratingCount! > 0)) ? 3 : 0),
+                              Text(
+                                '(${item!.ratingCount})',
+                                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+                              ),
+
+                            ]) : const SizedBox(),
+
+                            SizedBox(height: (!isStore && desktop) || (!isStore && (item!.ratingCount! > 0)) ? 3 : 0),
+                          ],
 
                           isStore && (store != null && store!.ratingCount! > 0) ? Row(children: [
 
@@ -241,22 +279,80 @@ class ItemWidget extends StatelessWidget {
                               style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
                             ),
 
-                          ]) : Row(children: [
-                            Text(
-                              PriceConverter.convertPrice(item!.price, discount: discount, discountType: discountType),
-                              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall), textDirection: TextDirection.ltr,
-                            ),
-                            SizedBox(width: discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-
-                            discount > 0 ? Text(
-                              PriceConverter.convertPrice(item!.price),
-                              style: robotoMedium.copyWith(
-                                fontSize: Dimensions.fontSizeExtraSmall,
-                                color: Theme.of(context).disabledColor,
-                                decoration: TextDecoration.lineThrough,
-                              ), textDirection: TextDirection.ltr,
-                            ) : const SizedBox(),
-                          ]),
+                          ]) : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: Dimensions.paddingSizeSmall,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context).primaryColor.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      PriceConverter.convertPrice(item!.price, discount: discount, discountType: discountType),
+                                      style: robotoBold.copyWith(
+                                        fontSize: Dimensions.fontSizeLarge,
+                                        color: Theme.of(context).primaryColor,
+                                      ),
+                                      textDirection: TextDirection.ltr,
+                                    ),
+                                  ),
+                                  if(discountLabel.isNotEmpty) ...[
+                                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                                    Text(
+                                      discountLabel,
+                                      style: robotoBold.copyWith(
+                                        fontSize: Dimensions.fontSizeSmall,
+                                        color: Theme.of(context).primaryColor,
+                                      ),
+                                      textDirection: TextDirection.ltr,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              if(discount != null && discount! > 0) ...[
+                                const SizedBox(height: 4),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '${'mrp'.tr}: ',
+                                      style: robotoRegular.copyWith(
+                                        fontSize: Dimensions.fontSizeExtraSmall,
+                                        color: Theme.of(context).disabledColor,
+                                      ),
+                                    ),
+                                    Text(
+                                      PriceConverter.convertPrice(item!.price),
+                                      style: robotoMedium.copyWith(
+                                        fontSize: Dimensions.fontSizeExtraSmall,
+                                        color: Theme.of(context).disabledColor,
+                                        decoration: TextDecoration.lineThrough,
+                                      ),
+                                      textDirection: TextDirection.ltr,
+                                    ),
+                                  ],
+                                ),
+                                if(savedAmount > 0) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                                    style: robotoMedium.copyWith(
+                                      fontSize: Dimensions.fontSizeExtraSmall,
+                                      color: Theme.of(context).primaryColor,
+                                    ),
+                                    textDirection: TextDirection.ltr,
+                                  ),
+                                ],
+                              ],
+                            ],
+                          ),
 
                         ]),
                       ),
@@ -265,10 +361,28 @@ class ItemWidget extends StatelessWidget {
 
                         const SizedBox(),
 
-                        CartCountView(
-                          item: item!,
-                          index: index,
-                        ),
+                        if(!isStore)
+                          CartCountView(
+                            item: item!,
+                            index: index,
+                            child: Container(
+                              height: 36,
+                              padding: const EdgeInsets.symmetric(horizontal: 14),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).primaryColor,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Theme.of(context).primaryColor),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                '+ ${'add'.tr}',
+                                style: robotoBold.copyWith(
+                                  fontSize: Dimensions.fontSizeSmall,
+                                  color: Theme.of(context).cardColor,
+                                ),
+                              ),
+                            ),
+                          ),
 
                       ]),
 

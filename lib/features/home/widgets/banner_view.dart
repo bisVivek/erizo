@@ -9,7 +9,9 @@ import 'package:sixam_mart/features/store/domain/models/store_model.dart';
 import 'package:sixam_mart/features/location/domain/models/zone_response_model.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
+import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
@@ -30,10 +32,25 @@ class BannerView extends StatelessWidget {
       List<String?>? bannerList = isFeatured ? bannerController.featuredBannerList : bannerController.bannerImageList;
       List<dynamic>? bannerDataList = isFeatured ? bannerController.featuredBannerDataList : bannerController.bannerDataList;
 
+      final String? moduleType = Get.find<SplashController>().module?.moduleType?.toString();
+      final String? bannerBgAsset = moduleType == AppConstants.food
+          ? Images.foodModuleBannerBg
+          : moduleType == AppConstants.ecommerce
+              ? Images.shopModuleBannerBg
+              : null;
+
       return (bannerList != null && bannerList.isEmpty) ? const SizedBox() : Container(
         width: MediaQuery.of(context).size.width,
         height: GetPlatform.isDesktop ? 500 : MediaQuery.of(context).size.width * 0.45,
         padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          image: bannerBgAsset != null ? DecorationImage(
+            image: AssetImage(bannerBgAsset),
+            fit: BoxFit.cover,
+            opacity: 0.22,
+          ) : null,
+        ),
         child: bannerList != null ? Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

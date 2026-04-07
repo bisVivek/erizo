@@ -30,6 +30,11 @@ class ReviewItemCard extends StatelessWidget {
 
     double? discount = item?.discount;
     String? discountType = item?.discountType;
+    final double basePrice = item == null ? 0 : (Get.find<ItemController>().getStartingPrice(item!) ?? 0);
+    final double discountedPrice = (item != null && discount != null && discountType != null && discount > 0)
+        ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
+        : basePrice;
+    final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
 
     return TextHover(
       builder: (hovered) {
@@ -113,6 +118,19 @@ class ReviewItemCard extends StatelessWidget {
                           style: robotoMedium, textDirection: TextDirection.ltr,
                         ),
                       ]),
+                      if(discount != null && discount! > 0 && savedAmount > 0) Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                          style: robotoMedium.copyWith(
+                            fontSize: Dimensions.fontSizeExtraSmall,
+                            color: Theme.of(context).primaryColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: TextDirection.ltr,
+                        ),
+                      ),
                       // SizedBox(height: item!.discount != null && item!.discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
 
 
@@ -218,6 +236,19 @@ class ReviewItemCard extends StatelessWidget {
                                     discountType: discountType,
                                   ),
                                   style: robotoMedium, textDirection: TextDirection.ltr,
+                                ),
+                                if(discount != null && discount > 0 && savedAmount > 0) Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(
+                                    'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                                    style: robotoMedium.copyWith(
+                                      fontSize: Dimensions.fontSizeExtraSmall,
+                                      color: Theme.of(context).primaryColor,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textDirection: TextDirection.ltr,
+                                  ),
                                 ),
                               ]),
                             ],

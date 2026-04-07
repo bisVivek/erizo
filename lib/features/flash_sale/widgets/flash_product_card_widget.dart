@@ -23,6 +23,11 @@ class FlashProductCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     double? discount = product.item!.storeDiscount == 0 ? product.item!.discount : product.item!.storeDiscount;
     String? discountType = product.item!.storeDiscount == 0 ? product.item!.discountType : 'percent';
+    final double basePrice = Get.find<ItemController>().getStartingPrice(product.item!) ?? 0;
+    final double discountedPrice = (discount != null && discountType != null && discount > 0)
+        ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
+        : basePrice;
+    final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
 
     int stock = product.stock!;
     int sold = product.sold!;
@@ -131,6 +136,16 @@ class FlashProductCardWidget extends StatelessWidget {
                     ),
 
                   ]),
+                  if(discount != null && discount > 0 && savedAmount > 0) Text(
+                    'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                    style: robotoMedium.copyWith(
+                      fontSize: Dimensions.fontSizeExtraSmall,
+                      color: Theme.of(context).primaryColor,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.ltr,
+                  ),
 
                   ResponsiveHelper.isMobile(context) ? const SizedBox() : Row(children: [
                     Text('${'available'.tr} : ', style: robotoRegular.copyWith(color: Theme.of(context).disabledColor)),

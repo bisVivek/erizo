@@ -112,9 +112,9 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/image/app_icon.png
+  image_path: assets/image/logo.png
   adaptive_icon_background: '#FFFFFF'
-  adaptive_icon_foreground: assets/image/app_icon_foreground.png
+  adaptive_icon_foreground: assets/image/logo.png
   # Safe padding is already in app_icon_foreground.png; default 16% inset shrinks the logo too much.
   adaptive_icon_foreground_inset: 0
   remove_alpha_ios: true

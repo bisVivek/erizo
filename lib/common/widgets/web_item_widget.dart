@@ -55,10 +55,15 @@ class WebItemWidget extends StatelessWidget {
       discountType = store!.discount != null ? store!.discount!.discountType : 'percent';
       isAvailable = store!.open == 1 && store!.active!;
     }else {
-      discount = item!.discount;
-      discountType = item!.discountType;
+      discount = item!.discount ?? 0;
+      discountType = item!.discountType ?? 'percent';
       isAvailable = DateConverter.isAvailable(item!.availableTimeStarts, item!.availableTimeEnds);
     }
+    final double basePrice = isStore ? 0 : (item?.price ?? 0);
+    final double discountedPrice = (!isStore && discount != null && discountType != null && discount > 0)
+        ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
+        : basePrice;
+    final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
 
     return TextHover(
       builder: (hovered) {
@@ -225,6 +230,19 @@ class WebItemWidget extends StatelessWidget {
 
 
                               ]),
+                              if(!isStore && (discount ?? 0) > 0 && savedAmount > 0) Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                                  style: robotoMedium.copyWith(
+                                    fontSize: Dimensions.fontSizeOverSmall,
+                                    color: Theme.of(context).primaryColor,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textDirection: TextDirection.ltr,
+                                ),
+                              ),
                             ]),
                           ),
                         ),

@@ -129,6 +129,7 @@ class _ItemBottomSheetState extends State<ItemBottomSheet> {
 
         price = price! + variationPrice;
         double priceWithDiscount = PriceConverter.convertWithDiscount(price, discount, discountType)!;
+        final double savedAmount = (price - priceWithDiscount) > 0 ? PriceConverter.toFixed(price - priceWithDiscount) : 0;
         double addonsCost = 0;
         List<AddOn> addOnIdList = [];
         List<AddOns> addOnsList = [];
@@ -225,6 +226,19 @@ class _ItemBottomSheetState extends State<ItemBottomSheet> {
                                     '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}', textDirection: TextDirection.ltr,
                                 style: robotoMedium.copyWith(color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough),
                               ) : const SizedBox(),
+                              if(savedAmount > 0) Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                                  style: robotoMedium.copyWith(
+                                    fontSize: Dimensions.fontSizeSmall,
+                                    color: Theme.of(context).primaryColor,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textDirection: TextDirection.ltr,
+                                ),
+                              ),
                             ]),
                           ),
 
