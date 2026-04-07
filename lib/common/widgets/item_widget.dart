@@ -184,7 +184,7 @@ class ItemWidget extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 isStore ? store!.name! : item!.name!,
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
+                                style: robotoBold.copyWith(fontSize: desktop ? Dimensions.fontSizeLarge : Dimensions.fontSizeDefault + 2),
                                 maxLines: 1, overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -285,66 +285,61 @@ class ItemWidget extends StatelessWidget {
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: Dimensions.paddingSizeSmall,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).primaryColor.withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      PriceConverter.convertPrice(item!.price, discount: discount, discountType: discountType),
-                                      style: robotoBold.copyWith(
-                                        fontSize: Dimensions.fontSizeLarge,
-                                        color: Theme.of(context).primaryColor,
-                                      ),
-                                      textDirection: TextDirection.ltr,
-                                    ),
+                                  _PricePill(
+                                    currencySymbol: Get.find<SplashController>().configModel!.currencySymbol ?? '₹',
+                                    discountedPrice: discountedPrice,
+                                    discountLabel: discountLabel,
+                                    isDiscounted: (discount != null && discountType != null && discount! > 0),
                                   ),
-                                  if(discountLabel.isNotEmpty) ...[
-                                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                    Text(
-                                      discountLabel,
-                                      style: robotoBold.copyWith(
-                                        fontSize: Dimensions.fontSizeSmall,
-                                        color: Theme.of(context).primaryColor,
-                                      ),
-                                      textDirection: TextDirection.ltr,
-                                    ),
-                                  ],
                                 ],
                               ),
                               if(discount != null && discount! > 0) ...[
-                                const SizedBox(height: 4),
+                                const SizedBox(height: 1),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
+                                      _formatPriceSymbolFirst(
+                                        currencySymbol: Get.find<SplashController>().configModel!.currencySymbol ?? '₹',
+                                        value: discountedPrice,
+                                        forDM: true,
+                                      ),
+                                      style: robotoBold.copyWith(
+                                        fontSize: Dimensions.fontSizeDefault,
+                                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                                      ),
+                                      textDirection: TextDirection.ltr,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
                                       '${'mrp'.tr}: ',
-                                      style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeExtraSmall,
+                                      style: robotoMedium.copyWith(
+                                        fontSize: Dimensions.fontSizeSmall,
                                         color: Theme.of(context).disabledColor,
                                       ),
                                     ),
                                     Text(
-                                      PriceConverter.convertPrice(item!.price),
-                                      style: robotoMedium.copyWith(
-                                        fontSize: Dimensions.fontSizeExtraSmall,
+                                      _formatPriceSymbolFirst(
+                                        currencySymbol: Get.find<SplashController>().configModel!.currencySymbol ?? '₹',
+                                        value: basePrice,
+                                        forDM: true,
+                                      ),
+                                      style: robotoBold.copyWith(
+                                        fontSize: Dimensions.fontSizeSmall,
                                         color: Theme.of(context).disabledColor,
                                         decoration: TextDecoration.lineThrough,
+                                        decorationThickness: 2,
                                       ),
                                       textDirection: TextDirection.ltr,
                                     ),
                                   ],
                                 ),
                                 if(savedAmount > 0) ...[
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: 1),
                                   Text(
-                                    'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
-                                    style: robotoMedium.copyWith(
-                                      fontSize: Dimensions.fontSizeExtraSmall,
+                                    'You save ${_formatPriceSymbolFirst(currencySymbol: Get.find<SplashController>().configModel!.currencySymbol ?? '₹', value: savedAmount, forDM: true)}',
+                                    style: robotoBold.copyWith(
+                                      fontSize: Dimensions.fontSizeSmall,
                                       color: Theme.of(context).primaryColor,
                                     ),
                                     textDirection: TextDirection.ltr,
@@ -367,9 +362,9 @@ class ItemWidget extends StatelessWidget {
                             index: index,
                             child: Container(
                               height: 36,
-                              padding: const EdgeInsets.symmetric(horizontal: 14),
+                              padding: const EdgeInsets.symmetric(horizontal: 18),
                               decoration: BoxDecoration(
-                                color: Theme.of(context).primaryColor,
+                                color: Theme.of(context).cardColor,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: Theme.of(context).primaryColor),
                               ),
@@ -377,8 +372,8 @@ class ItemWidget extends StatelessWidget {
                               child: Text(
                                 '+ ${'add'.tr}',
                                 style: robotoBold.copyWith(
-                                  fontSize: Dimensions.fontSizeSmall,
-                                  color: Theme.of(context).cardColor,
+                                  fontSize: Dimensions.fontSizeDefault,
+                                  color: Theme.of(context).primaryColor,
                                 ),
                               ),
                             ),
@@ -395,16 +390,192 @@ class ItemWidget extends StatelessWidget {
           ),
         ),
 
-        (!isStore && isCornerTag! == false) ? Positioned(
+        (!isStore && isCornerTag! == false && discount != null && discountType != null && discount! > 0) ? Positioned(
+          top: 0,
+          right: ltr ? 0 : null,
+          left: ltr ? null : 0,
+          child: _CornerTriangleDiscountBadge(
+            text: PriceConverter.percentageCalculation(
+              (item?.price ?? 0).toString(),
+              discount!.toStringAsFixed(0),
+              discountType!,
+            ),
+          ),
+        ) : (!isStore && isCornerTag! == false) ? Positioned(
           right: ltr ? 0 : null, left: ltr ? null : 0,
           child: CornerDiscountTag(
             bannerPosition: ltr ? CornerBannerPosition.topRight : CornerBannerPosition.topLeft,
             elevation: 0,
             discount: discount, discountType: discountType,
             freeDelivery: isStore ? store!.freeDelivery : false,
-        )) : const SizedBox(),
+          ),
+        ) : const SizedBox(),
 
       ],
     );
   }
+}
+
+String _formatPriceSymbolFirst({
+  required String currencySymbol,
+  required double value,
+  required bool forDM,
+}) {
+  final int digits = forDM ? 0 : Get.find<SplashController>().configModel!.digitAfterDecimalPoint!;
+  final String fixed = PriceConverter
+      .toFixed(value)
+      .toStringAsFixed(digits)
+      .replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},');
+  return '$currencySymbol $fixed';
+}
+
+class _PricePill extends StatelessWidget {
+  final String currencySymbol;
+  final double discountedPrice;
+  final String discountLabel;
+  final bool isDiscounted;
+  const _PricePill({
+    required this.currencySymbol,
+    required this.discountedPrice,
+    required this.discountLabel,
+    required this.isDiscounted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color base = Theme.of(context).primaryColor;
+    final Color dark = Color.alphaBlend(Colors.black.withValues(alpha: 0.14), base);
+    final Color light = Color.alphaBlend(Colors.white.withValues(alpha: 0.08), base);
+
+    const EdgeInsets segPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 4);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: IntrinsicHeight(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              color: dark,
+              padding: segPadding,
+              alignment: Alignment.center,
+              child: Text(
+                _formatPriceSymbolFirst(currencySymbol: currencySymbol, value: discountedPrice, forDM: true),
+                style: robotoBold.copyWith(
+                  fontSize: Dimensions.fontSizeLarge + 1,
+                  color: Colors.white,
+                  height: 1,
+                ),
+                textDirection: TextDirection.ltr,
+              ),
+            ),
+            if(isDiscounted && discountLabel.isNotEmpty)
+              Container(
+                color: light,
+                padding: segPadding,
+                alignment: Alignment.center,
+                child: Text(
+                  discountLabel,
+                  style: robotoBold.copyWith(
+                    fontSize: Dimensions.fontSizeDefault,
+                    color: Colors.white.withValues(alpha: 0.95),
+                    height: 1,
+                  ),
+                  textDirection: TextDirection.ltr,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CornerTriangleDiscountBadge extends StatelessWidget {
+  final String text;
+  const _CornerTriangleDiscountBadge({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final RegExpMatch? m = RegExp(r'^(\d+%)(?:\s+)?(.*)$').firstMatch(text.trim());
+    final String top = m?.group(1) ?? text.trim();
+    final String bottom = (m?.group(2) ?? '').trim().isEmpty ? 'OFF' : (m?.group(2) ?? '').trim();
+
+    return ClipPath(
+      clipper: _TopRightTriangleClipper(),
+      child: Container(
+        width: 82,
+        height: 66,
+        color: Theme.of(context).colorScheme.error,
+        child: Padding(
+          // Push text inside the triangle so it's never clipped.
+          padding: const EdgeInsets.only(top: 10, right: 12),
+          child: Align(
+            alignment: Alignment.topRight,
+            child: SizedBox(
+              width: 56,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      top,
+                      style: robotoBold.copyWith(
+                        color: Colors.white,
+                        fontSize: Dimensions.fontSizeDefault + 2,
+                        height: 1.0,
+                      ),
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.ltr,
+                      maxLines: 1,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      bottom.toUpperCase(),
+                      style: robotoBold.copyWith(
+                        color: Colors.white,
+                        fontSize: Dimensions.fontSizeSmall + 1,
+                        height: 1.0,
+                      ),
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.ltr,
+                      maxLines: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopRightTriangleClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    const double r = 8;
+    final Path p = Path();
+
+    // Top-right corner arc
+    p.moveTo(size.width - r, 0);
+    p.quadraticBezierTo(size.width, 0, size.width, r);
+
+    // Right edge down with bottom-right arc
+    p.lineTo(size.width, size.height - r);
+    p.quadraticBezierTo(size.width, size.height, size.width - r, size.height);
+
+    // Diagonal back to top-left, with a small arc near top-left
+    p.lineTo(r, r);
+    p.quadraticBezierTo(0, 0, r, 0);
+
+    p.close();
+    return p;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
