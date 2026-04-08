@@ -50,12 +50,8 @@ class DashboardScreen extends StatefulWidget {
 class DashboardScreenState extends State<DashboardScreen> {
   PageController? _pageController;
   int _pageIndex = 0;
-  late List<Widget> _screens;
   final GlobalKey<ScaffoldMessengerState> _scaffoldKey = GlobalKey();
   bool _canExit = GetPlatform.isWeb ? true : false;
-
-  GlobalKey<ExpandableBottomSheetState> key = GlobalKey();
-
 
   late bool _isLogin;
   bool active = false;
@@ -81,13 +77,6 @@ class DashboardScreenState extends State<DashboardScreen> {
 
     _pageController = PageController(initialPage: widget.pageIndex);
 
-    _screens = [
-      const HomeScreen(),
-      const FavouriteScreen(),
-      const SizedBox(),
-      const OrderScreen(),
-      const MenuScreen()
-    ];
   }
 
   _showRegistrationSuccessBottomSheet() {
@@ -131,6 +120,17 @@ class DashboardScreenState extends State<DashboardScreen> {
     bool keyboardVisible = MediaQuery.of(context).viewInsets.bottom != 0;
     return GetBuilder<SplashController>(
       builder: (splashController) {
+        final bool isParcelModule = splashController.module != null
+            && splashController.configModel!.moduleConfig!.module!.isParcel!;
+        final bool isTaxiWithCache = ((splashController.module != null
+            && splashController.module!.moduleType.toString() == AppConstants.taxi)
+            || (splashController.cacheModule != null
+                && splashController.cacheModule!.moduleType.toString() == AppConstants.taxi))
+            && TaxiHelper.haveTaxiModule();
+        final bool isTaxi = splashController.module != null
+            && splashController.module!.moduleType.toString() == AppConstants.taxi;
+        final bool isParcel = isParcelModule && !isTaxiWithCache;
+        final List<Widget> screens = _buildScreens(isParcel: isParcel, isTaxi: isTaxi);
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, result) async {
@@ -177,32 +177,16 @@ class DashboardScreenState extends State<DashboardScreen> {
                     background: Stack(children: [
                       PageView.builder(
                           controller: _pageController,
-                          itemCount: _screens.length,
+                          itemCount: screens.length,
                           physics: const NeverScrollableScrollPhysics(),
                           itemBuilder: (context, index) {
-                            return _screens[index];
+                            return screens[index];
                           },
                         ),
 
                         ResponsiveHelper.isDesktop(context) || keyboardVisible ? const SizedBox() : Align(
                           alignment: Alignment.bottomCenter,
-                          child: GetBuilder<SplashController>(
-                            builder: (splashController) {
-                              bool isParcel = splashController.module != null && splashController.configModel!.moduleConfig!.module!.isParcel!;
-                              bool isTaxiWithCache = ((splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.taxi) || (splashController.cacheModule != null && splashController.cacheModule!.moduleType.toString() == AppConstants.taxi)) && TaxiHelper.haveTaxiModule();
-                              bool isTaxi = (splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.taxi);
-                              isParcel = isParcel && !isTaxiWithCache;
-
-                              _screens = [
-                                const HomeScreen(),
-                                isParcel ? const AddressScreen(fromDashboard: true)
-                                    : isTaxi ? const VehicleFavouriteScreen()
-                                    : const FavouriteScreen(),
-                                const SizedBox(),
-                                OrderScreen(index: isTaxi ? 1 : 0),
-                                const MenuScreen()
-                              ];
-                              return Container(
+                          child: Container(
                                 width: size.width, height: GetPlatform.isIOS ? 80 : 65,
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).cardColor,
@@ -271,9 +255,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                 ],
                                 ),
-                              );
-                            }
-                          ),
+                              ),
                         ),
                       ]),
 
@@ -296,7 +278,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                     : (ResponsiveHelper.isDesktop(context) || !_isLogin || orderController.runningOrderModel == null
                     || orderController.runningOrderModel!.orders!.isEmpty || !orderController.showBottomSheet) ? const SizedBox()
                     : Dismissible(
-                      key: UniqueKey(),
+                      key: const ValueKey('running-order-sheet'),
                       onDismissed: (direction) {
                         if(orderController.showBottomSheet){
                           orderController.showRunningOrders();
@@ -326,11 +308,17 @@ class DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
-  Widget trackView(BuildContext context, {required bool status}) {
-    return Container(height: 3, decoration: BoxDecoration(color: status ? Theme.of(context).primaryColor
-        : Theme.of(context).disabledColor.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(Dimensions.radiusDefault)));
+  List<Widget> _buildScreens({required bool isParcel, required bool isTaxi}) {
+    return [
+      const HomeScreen(),
+      isParcel ? const AddressScreen(fromDashboard: true)
+          : isTaxi ? const VehicleFavouriteScreen()
+          : const FavouriteScreen(),
+      const SizedBox(),
+      OrderScreen(index: isTaxi ? 1 : 0),
+      const MenuScreen(),
+    ];
   }
-
 
 }
 

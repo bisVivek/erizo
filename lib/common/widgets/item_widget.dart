@@ -47,6 +47,9 @@ class ItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool ltr = Get.find<LocalizationController>().isLtr;
+    final SplashController splashController = Get.find<SplashController>();
+    final configModel = splashController.configModel!;
+    final String currencySymbol = configModel.currencySymbol ?? '₹';
     bool desktop = ResponsiveHelper.isDesktop(context);
     double? discount;
     String? discountType;
@@ -54,9 +57,7 @@ class ItemWidget extends StatelessWidget {
     String genericName = '';
 
     if(!isStore && item!.genericName != null && item!.genericName!.isNotEmpty) {
-      for (String name in item!.genericName!) {
-        genericName += name;
-      }
+      genericName = item!.genericName!.join();
     }
     if(isStore) {
       discount = store!.discount != null ? store!.discount!.discount : 0;
@@ -88,10 +89,10 @@ class ItemWidget extends StatelessWidget {
             onTap: () {
               if(isStore) {
                 if(store != null) {
-                  if(isFeatured && Get.find<SplashController>().moduleList != null) {
-                    for(ModuleModel module in Get.find<SplashController>().moduleList!) {
+                  if(isFeatured && splashController.moduleList != null) {
+                    for(ModuleModel module in splashController.moduleList!) {
                       if(module.id == store!.moduleId) {
-                        Get.find<SplashController>().setModule(module);
+                        splashController.setModule(module);
                         break;
                       }
                     }
@@ -102,10 +103,10 @@ class ItemWidget extends StatelessWidget {
                   );
                 }
               }else {
-                if(isFeatured && Get.find<SplashController>().moduleList != null) {
-                  for(ModuleModel module in Get.find<SplashController>().moduleList!) {
+                if(isFeatured && splashController.moduleList != null) {
+                  for(ModuleModel module in splashController.moduleList!) {
                     if(module.id == item!.moduleId) {
-                      Get.find<SplashController>().setModule(module);
+                      splashController.setModule(module);
                       break;
                     }
                   }
@@ -190,11 +191,11 @@ class ItemWidget extends StatelessWidget {
                             ),
                             const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                            (!isStore && Get.find<SplashController>().configModel!.moduleConfig!.module!.vegNonVeg! && Get.find<SplashController>().configModel!.toggleVegNonVeg!)
+                            (!isStore && configModel.moduleConfig!.module!.vegNonVeg! && configModel.toggleVegNonVeg!)
                                 ? Image.asset(item != null && item!.veg == 0 ? Images.nonVegImage : Images.vegImage,
                                 height: 10, width: 10, fit: BoxFit.contain) : const SizedBox(),
 
-                            (!isStore && Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && item != null && item!.unitType != null) ? Padding(
+                            (!isStore && configModel.moduleConfig!.module!.unit! && item != null && item!.unitType != null) ? Padding(
                               padding: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall),
                               child: Text(
                                 '(${ item!.unitType ?? ''})',
@@ -286,7 +287,7 @@ class ItemWidget extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   _PricePill(
-                                    currencySymbol: Get.find<SplashController>().configModel!.currencySymbol ?? '₹',
+                                    currencySymbol: currencySymbol,
                                     discountedPrice: discountedPrice,
                                     discountLabel: discountLabel,
                                     isDiscounted: (discount != null && discountType != null && discount! > 0),
@@ -300,7 +301,7 @@ class ItemWidget extends StatelessWidget {
                                   children: [
                                     Text(
                                       _formatPriceSymbolFirst(
-                                        currencySymbol: Get.find<SplashController>().configModel!.currencySymbol ?? '₹',
+                                        currencySymbol: currencySymbol,
                                         value: discountedPrice,
                                         forDM: true,
                                       ),
@@ -320,7 +321,7 @@ class ItemWidget extends StatelessWidget {
                                     ),
                                     Text(
                                       _formatPriceSymbolFirst(
-                                        currencySymbol: Get.find<SplashController>().configModel!.currencySymbol ?? '₹',
+                                        currencySymbol: currencySymbol,
                                         value: basePrice,
                                         forDM: true,
                                       ),
@@ -337,7 +338,7 @@ class ItemWidget extends StatelessWidget {
                                 if(savedAmount > 0) ...[
                                   const SizedBox(height: 1),
                                   Text(
-                                    'You save ${_formatPriceSymbolFirst(currencySymbol: Get.find<SplashController>().configModel!.currencySymbol ?? '₹', value: savedAmount, forDM: true)}',
+                                    'You save ${_formatPriceSymbolFirst(currencySymbol: currencySymbol, value: savedAmount, forDM: true)}',
                                     style: robotoBold.copyWith(
                                       fontSize: Dimensions.fontSizeSmall,
                                       color: Theme.of(context).primaryColor,
