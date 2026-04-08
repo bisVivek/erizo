@@ -54,6 +54,13 @@ class ItemTitleViewWidget extends StatelessWidget {
         ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
         : basePrice;
     final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
+    final String discountLabel = (discount != null && discountType != null && discount > 0)
+        ? PriceConverter.percentageCalculation(
+      basePrice.toString(),
+      discount.toStringAsFixed(0),
+      discountType,
+    )
+        : '';
 
     return ResponsiveHelper.isDesktop(context) ? GetBuilder<ItemController>(builder: (itemController){
       return Column(
@@ -175,33 +182,56 @@ class ItemTitleViewWidget extends StatelessWidget {
             RatingBar(rating: item!.avgRating, ratingCount: item!.ratingCount, size: 18),
           SizedBox(height: item!.ratingCount! > 0 ? Dimensions.paddingSizeSmall : 0),
 
-          Row(children: [
-            discount! > 0 ? Flexible(
-              child: Text(
-                '${PriceConverter.convertPrice(startingPrice)}'
-                    '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}',
-                textDirection: TextDirection.ltr,
-                style: robotoRegular.copyWith(
-                  color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough,
-                  fontSize: Dimensions.fontSizeExtraSmall,
-                ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _DetailPricePill(
+                discountedPriceText: PriceConverter.convertPrice(startingPrice, discount: discount, discountType: discountType),
+                discountLabel: discountLabel,
+                isDiscounted: discount != null && discount > 0,
               ),
-            ) : const SizedBox(),
-            SizedBox(width: discount > 0 ? 10 : 0),
-
-            Text(
-              '${PriceConverter.convertPrice(startingPrice, discount: discount, discountType: discountType)}'
-                  '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice, discount: discount, discountType: discountType)}' : ''}',
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge), textDirection: TextDirection.ltr,
+            ],
+          ),
+          if(discount != null && discount > 0) ...[
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'MRP: ',
+                  style: robotoBold.copyWith(
+                    fontSize: Dimensions.fontSizeLarge,
+                    color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black,
+                  ),
+                ),
+                Flexible(
+                  child: Text(
+                    '${PriceConverter.convertPrice(startingPrice)}'
+                        '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}',
+                    textDirection: TextDirection.ltr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: robotoBold.copyWith(
+                      color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black,
+                      decoration: TextDecoration.lineThrough,
+                      decorationThickness: 2,
+                      fontSize: Dimensions.fontSizeLarge,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ]),
+          ],
           if(discount != null && discount > 0 && savedAmount > 0) Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: 2),
             child: Text(
               'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
-              style: robotoMedium.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).primaryColor,
+              style: robotoBold.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Color.alphaBlend(
+                  Colors.white.withValues(alpha: 0.18),
+                  Theme.of(context).primaryColor,
+                ),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -292,19 +322,62 @@ class ItemTitleViewWidget extends StatelessWidget {
 
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  '${PriceConverter.convertPrice(startingPrice, discount: discount, discountType: discountType)}'
-                      '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice, discount: discount, discountType: discountType)}' : ''}',
-                  style: robotoMedium.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge), textDirection: TextDirection.ltr,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _DetailPricePill(
+                      discountedPriceText: PriceConverter.convertPrice(startingPrice, discount: discount, discountType: discountType),
+                      discountLabel: discountLabel,
+                      isDiscounted: discount != null && discount > 0,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 5),
-
-                discount! > 0 ? Text(
-                  '${PriceConverter.convertPrice(startingPrice)}'
-                      '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}', textDirection: TextDirection.ltr,
-                  style: robotoRegular.copyWith(color: Theme.of(context).hintColor, decoration: TextDecoration.lineThrough),
-                ) : const SizedBox(),
-                SizedBox(height: discount > 0 ? 5 : 0),
+                const SizedBox(height: 3),
+                if(discount != null && discount > 0) ...[
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'MRP: ',
+                        style: robotoBold.copyWith(
+                          fontSize: Dimensions.fontSizeLarge,
+                          color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black,
+                        ),
+                      ),
+                      Flexible(
+                        child: Text(
+                          '${PriceConverter.convertPrice(startingPrice)}'
+                              '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}',
+                          textDirection: TextDirection.ltr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: robotoBold.copyWith(
+                            color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black,
+                            decoration: TextDecoration.lineThrough,
+                            decorationThickness: 2,
+                            fontSize: Dimensions.fontSizeLarge,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                ],
+                if(discount != null && discount > 0 && savedAmount > 0)
+                  Text(
+                    'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
+                    style: robotoBold.copyWith(
+                      fontSize: Dimensions.fontSizeDefault,
+                      color: Color.alphaBlend(
+                        Colors.white.withValues(alpha: 0.18),
+                        Theme.of(context).primaryColor,
+                      ),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textDirection: TextDirection.ltr,
+                  ),
+                const SizedBox(height: 4),
 
                 !isCampaign ? Row(children: [
                   Text(item!.avgRating!.toStringAsFixed(1), style: robotoRegular.copyWith(
@@ -353,6 +426,67 @@ class ItemTitleViewWidget extends StatelessWidget {
 
           ]);
         },
+      ),
+    );
+  }
+}
+
+class _DetailPricePill extends StatelessWidget {
+  final String discountedPriceText;
+  final String discountLabel;
+  final bool isDiscounted;
+  const _DetailPricePill({
+    required this.discountedPriceText,
+    required this.discountLabel,
+    required this.isDiscounted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color base = Theme.of(context).primaryColor;
+    final Color dark = Color.alphaBlend(Colors.black.withValues(alpha: 0.14), base);
+    final Color light = Color.alphaBlend(Colors.white.withValues(alpha: 0.08), base);
+
+    const EdgeInsets segPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 4);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: IntrinsicHeight(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              color: dark,
+              padding: segPadding,
+              alignment: Alignment.center,
+              child: Text(
+                discountedPriceText,
+                style: robotoBold.copyWith(
+                  fontSize: Dimensions.fontSizeLarge + 1,
+                  color: Colors.white,
+                  height: 1,
+                ),
+                textDirection: TextDirection.ltr,
+              ),
+            ),
+            if(isDiscounted && discountLabel.isNotEmpty)
+              Container(
+                color: light,
+                padding: segPadding,
+                alignment: Alignment.center,
+                child: Text(
+                  discountLabel,
+                  style: robotoBold.copyWith(
+                    fontSize: Dimensions.fontSizeDefault,
+                    color: Colors.white.withValues(alpha: 0.95),
+                    height: 1,
+                  ),
+                  textDirection: TextDirection.ltr,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

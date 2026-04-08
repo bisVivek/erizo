@@ -300,25 +300,14 @@ class ItemWidget extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      _formatPriceSymbolFirst(
-                                        currencySymbol: currencySymbol,
-                                        value: discountedPrice,
-                                        forDM: true,
-                                      ),
+                                      '${'mrp'.tr.toUpperCase()}:',
                                       style: robotoBold.copyWith(
                                         fontSize: Dimensions.fontSizeDefault,
                                         color: Theme.of(context).textTheme.bodyLarge?.color,
                                       ),
                                       textDirection: TextDirection.ltr,
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      '${'mrp'.tr}: ',
-                                      style: robotoMedium.copyWith(
-                                        fontSize: Dimensions.fontSizeSmall,
-                                        color: Theme.of(context).disabledColor,
-                                      ),
-                                    ),
+                                    const SizedBox(width: 6),
                                     Text(
                                       _formatPriceSymbolFirst(
                                         currencySymbol: currencySymbol,
@@ -326,8 +315,9 @@ class ItemWidget extends StatelessWidget {
                                         forDM: true,
                                       ),
                                       style: robotoBold.copyWith(
-                                        fontSize: Dimensions.fontSizeSmall,
-                                        color: Theme.of(context).disabledColor,
+                                        fontSize: Dimensions.fontSizeDefault,
+                                        color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.72)
+                                            ?? Theme.of(context).disabledColor,
                                         decoration: TextDecoration.lineThrough,
                                         decorationThickness: 2,
                                       ),
@@ -340,8 +330,11 @@ class ItemWidget extends StatelessWidget {
                                   Text(
                                     'You save ${_formatPriceSymbolFirst(currencySymbol: currencySymbol, value: savedAmount, forDM: true)}',
                                     style: robotoBold.copyWith(
-                                      fontSize: Dimensions.fontSizeSmall,
-                                      color: Theme.of(context).primaryColor,
+                                      fontSize: Dimensions.fontSizeSmall + 1,
+                                      color: Color.alphaBlend(
+                                        Colors.white.withValues(alpha: 0.18),
+                                        Theme.of(context).primaryColor,
+                                      ),
                                     ),
                                     textDirection: TextDirection.ltr,
                                   ),
@@ -511,7 +504,7 @@ class _CornerTriangleDiscountBadge extends StatelessWidget {
         color: Theme.of(context).colorScheme.error,
         child: Padding(
           // Push text inside the triangle so it's never clipped.
-          padding: const EdgeInsets.only(top: 10, right: 12),
+          padding: const EdgeInsets.only(top: 6, right: 12),
           child: Align(
             alignment: Alignment.topRight,
             child: SizedBox(
@@ -558,20 +551,28 @@ class _CornerTriangleDiscountBadge extends StatelessWidget {
 class _TopRightTriangleClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
-    const double r = 8;
+    const double cornerRadius = 10;
+    const double innerRadius = 16;
     final Path p = Path();
 
-    // Top-right corner arc
-    p.moveTo(size.width - r, 0);
-    p.quadraticBezierTo(size.width, 0, size.width, r);
+    // Top edge to rounded top-right corner.
+    p.moveTo(size.width - cornerRadius, 0);
+    p.quadraticBezierTo(size.width, 0, size.width, cornerRadius);
 
-    // Right edge down with bottom-right arc
-    p.lineTo(size.width, size.height - r);
-    p.quadraticBezierTo(size.width, size.height, size.width - r, size.height);
+    // Right edge to rounded bottom-right corner.
+    p.lineTo(size.width, size.height - cornerRadius);
+    p.quadraticBezierTo(size.width, size.height, size.width - cornerRadius, size.height);
 
-    // Diagonal back to top-left, with a small arc near top-left
-    p.lineTo(r, r);
-    p.quadraticBezierTo(0, 0, r, 0);
+    // Curved inner edge instead of pointed triangle tip.
+    p.quadraticBezierTo(
+      size.width * 0.50,
+      size.height * 0.80,
+      innerRadius,
+      innerRadius,
+    );
+
+    // Smoothly return to the top edge.
+    p.quadraticBezierTo(0, 0, innerRadius, 0);
 
     p.close();
     return p;
