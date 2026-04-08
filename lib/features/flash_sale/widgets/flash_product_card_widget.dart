@@ -12,6 +12,7 @@ import 'package:sixam_mart/common/widgets/add_favourite_view.dart';
 import 'package:sixam_mart/common/widgets/cart_count_view.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/discount_tag.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/organic_tag.dart';
 
 class FlashProductCardWidget extends StatelessWidget {
@@ -28,6 +29,13 @@ class FlashProductCardWidget extends StatelessWidget {
         ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
         : basePrice;
     final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
+    final String discountLabel = (discount != null && discountType != null && discount > 0)
+        ? PriceConverter.percentageCalculation(
+            basePrice.toString(),
+            discount!.toStringAsFixed(0),
+            discountType!,
+          )
+        : '';
 
     int stock = product.stock!;
     int sold = product.sold!;
@@ -113,38 +121,29 @@ class FlashProductCardWidget extends StatelessWidget {
 
                   (Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && product.item!.unitType != null) ? Text(
                     '(${ product.item!.unitType ?? ''})',
-                    style: robotoRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeSmall),
+                    style: robotoRegular.copyWith(
+                      color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black,
+                      fontSize: Dimensions.fontSizeDefault,
+                    ),
                   ) : const SizedBox(),
 
-                  Wrap(children: [
-
-                    product.item!.discount != null && product.item!.discount! > 0  ? Text(
-                      PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(product.item!)),
-                      style: robotoMedium.copyWith(
-                        fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor,
-                        decoration: TextDecoration.lineThrough,
-                      ), textDirection: TextDirection.ltr,
-                    ) : const SizedBox(),
-                    SizedBox(width: product.item!.discount != null && product.item!.discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-
-                    Text(
-                      PriceConverter.convertPrice(
-                        Get.find<ItemController>().getStartingPrice(product.item!), discount: product.item!.discount,
-                        discountType: product.item!.discountType,
-                      ),
-                      textDirection: TextDirection.ltr, style: robotoMedium,
+                  ItemPriceDiscountBlock(
+                    discountedPriceText: PriceConverter.convertPrice(
+                      Get.find<ItemController>().getStartingPrice(product.item!),
+                      discount: discount,
+                      discountType: discountType,
                     ),
-
-                  ]),
-                  if(discount != null && discount > 0 && savedAmount > 0) Text(
-                    'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
-                    style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: Theme.of(context).primaryColor,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textDirection: TextDirection.ltr,
+                    discountLabel: discountLabel,
+                    hasDiscount: discount != null && discount > 0,
+                    mrpStrikethroughText: (discount != null && discount > 0)
+                        ? PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(product.item!))
+                        : null,
+                    youSaveFullText: (discount != null && discount > 0 && savedAmount > 0)
+                        ? 'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}'
+                        : null,
+                    density: ItemPriceDiscountDensity.compact,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    youSaveTextAlign: TextAlign.center,
                   ),
 
                   ResponsiveHelper.isMobile(context) ? const SizedBox() : Row(children: [

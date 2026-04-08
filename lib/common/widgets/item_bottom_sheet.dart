@@ -21,6 +21,7 @@ import 'package:sixam_mart/common/widgets/custom_button.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/discount_tag.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/quantity_button.dart';
 import 'package:sixam_mart/common/widgets/rating_bar.dart';
 import 'package:sixam_mart/features/checkout/screens/checkout_screen.dart';
@@ -143,6 +144,9 @@ class _ItemBottomSheetState extends State<ItemBottomSheet> {
         priceWithDiscount = priceWithDiscount;
         double? priceWithDiscountAndAddons = priceWithDiscount + addonsCost;
         bool isAvailable = DateConverter.isAvailable(widget.item!.availableTimeStarts, widget.item!.availableTimeEnds);
+        final String bottomSheetDiscLabel = (initialDiscount != null && discountType != null && initialDiscount > 0 && price > priceWithDiscount)
+            ? PriceConverter.percentageCalculation(price.toString(), initialDiscount.toStringAsFixed(0), discountType!)
+            : '';
 
         return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
@@ -215,29 +219,20 @@ class _ItemBottomSheetState extends State<ItemBottomSheet> {
                                 ),
                               ),
                               !widget.isCampaign ? RatingBar(rating: widget.item!.avgRating, size: 15, ratingCount: widget.item!.ratingCount) : const SizedBox(),
-                              Text(
-                                '${PriceConverter.convertPrice(startingPrice, discount: initialDiscount, discountType: discountType)}'
-                                    '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice, discount: initialDiscount,
-                                    discountType: discountType)}' : ''}',
-                                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), textDirection: TextDirection.ltr,
-                              ),
-                              price > priceWithDiscount ? Text(
-                                '${PriceConverter.convertPrice(startingPrice)}'
-                                    '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}', textDirection: TextDirection.ltr,
-                                style: robotoMedium.copyWith(color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough),
-                              ) : const SizedBox(),
-                              if(savedAmount > 0) Padding(
-                                padding: const EdgeInsets.only(top: 4),
-                                child: Text(
-                                  'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
-                                  style: robotoMedium.copyWith(
-                                    fontSize: Dimensions.fontSizeSmall,
-                                    color: Theme.of(context).primaryColor,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textDirection: TextDirection.ltr,
-                                ),
+                              ItemPriceDiscountBlock(
+                                discountedPriceText:
+                                    '${PriceConverter.convertPrice(startingPrice, discount: initialDiscount, discountType: discountType)}'
+                                    '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice, discount: initialDiscount, discountType: discountType)}' : ''}',
+                                discountLabel: bottomSheetDiscLabel,
+                                hasDiscount: initialDiscount != null && initialDiscount > 0 && price > priceWithDiscount,
+                                mrpStrikethroughText: (initialDiscount != null && initialDiscount > 0 && price > priceWithDiscount)
+                                    ? '${PriceConverter.convertPrice(startingPrice)}'
+                                        '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}'
+                                    : null,
+                                youSaveFullText: (initialDiscount != null && initialDiscount > 0 && price > priceWithDiscount && savedAmount > 0)
+                                    ? 'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}'
+                                    : null,
+                                density: ItemPriceDiscountDensity.prominent,
                               ),
                             ]),
                           ),

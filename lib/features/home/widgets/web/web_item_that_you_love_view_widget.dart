@@ -14,6 +14,7 @@ import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/add_favourite_view.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/discount_tag.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/hover/on_hover.dart';
 import 'package:sixam_mart/features/home/widgets/web/widgets/arrow_icon_button.dart';
 
@@ -134,25 +135,40 @@ class _WebItemThatYouLoveViewWidgetState extends State<WebItemThatYouLoveViewWid
                                                 ]),
 
 
-                                                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                                  recommendItems[index].discount! > 0  ? Flexible(child: Text(
-                                                      PriceConverter.convertPrice(
-                                                        Get.find<ItemController>().getStartingPrice(recommendItems[index]),
+                                                Builder(
+                                                  builder: (context) {
+                                                    final Item wIt = recommendItems[index];
+                                                    final ItemController ic = Get.find<ItemController>();
+                                                    final double wBase = ic.getStartingPrice(wIt) ?? 0;
+                                                    final double? wDisc = wIt.discount;
+                                                    final String? wDt = wIt.discountType;
+                                                    final double wDPrice = (wDisc != null && wDt != null && wDisc > 0)
+                                                        ? (PriceConverter.convertWithDiscount(wBase, wDisc, wDt) ?? wBase)
+                                                        : wBase;
+                                                    final double wSaved = (wBase - wDPrice) > 0 ? PriceConverter.toFixed(wBase - wDPrice) : 0;
+                                                    final String wLabel = (wDisc != null && wDt != null && wDisc > 0)
+                                                        ? PriceConverter.percentageCalculation(wBase.toString(), wDisc.toStringAsFixed(0), wDt!)
+                                                        : '';
+                                                    return ItemPriceDiscountBlock(
+                                                      discountedPriceText: PriceConverter.convertPrice(
+                                                        ic.getStartingPrice(wIt),
+                                                        discount: wDisc,
+                                                        discountType: wDt,
                                                       ),
-                                                      style: robotoRegular.copyWith(
-                                                        fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough,
-                                                      ))) : const SizedBox(),
-                                                  SizedBox(width: recommendItems[index].discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-
-                                                  Text(
-                                                    PriceConverter.convertPrice(
-                                                      Get.find<ItemController>().getStartingPrice(recommendItems[index]),
-                                                      discount: recommendItems[index].discount,
-                                                      discountType: recommendItems[index].discountType,
-                                                    ),
-                                                    style: robotoMedium, textDirection: TextDirection.ltr,
-                                                  ),
-                                                ]),
+                                                      discountLabel: wLabel,
+                                                      hasDiscount: (wIt.discount ?? 0) > 0,
+                                                      mrpStrikethroughText: (wIt.discount ?? 0) > 0
+                                                          ? PriceConverter.convertPrice(ic.getStartingPrice(wIt))
+                                                          : null,
+                                                      youSaveFullText: ((wIt.discount ?? 0) > 0 && wSaved > 0)
+                                                          ? 'You save ${PriceConverter.convertPrice(wSaved, forDM: true)}'
+                                                          : null,
+                                                      density: ItemPriceDiscountDensity.compact,
+                                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                                      youSaveTextAlign: TextAlign.center,
+                                                    );
+                                                  },
+                                                ),
                                               ],
                                               ),
                                             ),
@@ -331,25 +347,40 @@ class _WebItemThatYouLoveForShopState extends State<WebItemThatYouLoveForShop> {
                                               ]),
 
 
-                                              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                                recommendItems[index].discount! > 0  ? Flexible(child: Text(
-                                                    PriceConverter.convertPrice(
-                                                      Get.find<ItemController>().getStartingPrice(recommendItems[index]),
+                                              Builder(
+                                                builder: (context) {
+                                                  final Item wIt = recommendItems[index];
+                                                  final ItemController ic = Get.find<ItemController>();
+                                                  final double wBase = ic.getStartingPrice(wIt) ?? 0;
+                                                  final double? wDisc = wIt.discount;
+                                                  final String? wDt = wIt.discountType;
+                                                  final double wDPrice = (wDisc != null && wDt != null && wDisc > 0)
+                                                      ? (PriceConverter.convertWithDiscount(wBase, wDisc, wDt) ?? wBase)
+                                                      : wBase;
+                                                  final double wSaved = (wBase - wDPrice) > 0 ? PriceConverter.toFixed(wBase - wDPrice) : 0;
+                                                  final String wLabel = (wDisc != null && wDt != null && wDisc > 0)
+                                                      ? PriceConverter.percentageCalculation(wBase.toString(), wDisc.toStringAsFixed(0), wDt!)
+                                                      : '';
+                                                  return ItemPriceDiscountBlock(
+                                                    discountedPriceText: PriceConverter.convertPrice(
+                                                      ic.getStartingPrice(wIt),
+                                                      discount: wDisc,
+                                                      discountType: wDt,
                                                     ),
-                                                    style: robotoRegular.copyWith(
-                                                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough,
-                                                    ))) : const SizedBox(),
-                                                SizedBox(width: recommendItems[index].discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-
-                                                Text(
-                                                  PriceConverter.convertPrice(
-                                                    Get.find<ItemController>().getStartingPrice(recommendItems[index]),
-                                                    discount: recommendItems[index].discount,
-                                                    discountType: recommendItems[index].discountType,
-                                                  ),
-                                                  style: robotoMedium, textDirection: TextDirection.ltr,
-                                                ),
-                                              ]),
+                                                    discountLabel: wLabel,
+                                                    hasDiscount: (wIt.discount ?? 0) > 0,
+                                                    mrpStrikethroughText: (wIt.discount ?? 0) > 0
+                                                        ? PriceConverter.convertPrice(ic.getStartingPrice(wIt))
+                                                        : null,
+                                                    youSaveFullText: ((wIt.discount ?? 0) > 0 && wSaved > 0)
+                                                        ? 'You save ${PriceConverter.convertPrice(wSaved, forDM: true)}'
+                                                        : null,
+                                                    density: ItemPriceDiscountDensity.compact,
+                                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                                    youSaveTextAlign: TextAlign.center,
+                                                  );
+                                                },
+                                              ),
                                             ],
                                             ),
                                           ),

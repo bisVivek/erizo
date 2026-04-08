@@ -13,6 +13,7 @@ import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/organic_tag.dart';
 import 'package:sixam_mart/common/widgets/rating_bar.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +48,18 @@ class PopularItemView extends StatelessWidget {
               padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall),
               itemCount: itemList.length > 10 ? 10 : itemList.length,
               itemBuilder: (context, index){
+                final Item popItem = itemList[index];
+                final double popBase = itemController.getStartingPrice(popItem) ?? 0;
+                final double? popDisc = popItem.discount;
+                final String? popDiscType = popItem.discountType;
+                final double popDiscPrice = (popDisc != null && popDiscType != null && popDisc > 0)
+                    ? (PriceConverter.convertWithDiscount(popBase, popDisc, popDiscType) ?? popBase)
+                    : popBase;
+                final double popSaved = (popBase - popDiscPrice) > 0 ? PriceConverter.toFixed(popBase - popDiscPrice) : 0;
+                final String popDiscLabel = (popDisc != null && popDiscType != null && popDisc > 0)
+                    ? PriceConverter.percentageCalculation(popBase.toString(), popDisc.toStringAsFixed(0), popDiscType!)
+                    : '';
+
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(2, 2, Dimensions.paddingSizeSmall, 2),
                   child: InkWell(
@@ -115,29 +128,30 @@ class PopularItemView extends StatelessWidget {
 
                                   (Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && itemList[index].unitType != null) ? Text(
                                     '(${ itemList[index].unitType ?? ''})',
-                                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
+                                    style: robotoRegular.copyWith(
+                                      fontSize: Dimensions.fontSizeSmall,
+                                      color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black,
+                                    ),
                                   ) : const SizedBox(),
 
                                   Row(children: [
                                     Expanded(
-                                      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                                        Text(
-                                          PriceConverter.convertPrice(
-                                            itemController.getStartingPrice(itemList[index]),
-                                            discount: itemList[index].discount,
-                                            discountType: itemList[index].discountType,
-                                          ), textDirection: TextDirection.ltr,
-                                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall),
+                                      child: ItemPriceDiscountBlock(
+                                        discountedPriceText: PriceConverter.convertPrice(
+                                          itemController.getStartingPrice(popItem),
+                                          discount: popItem.discount,
+                                          discountType: popItem.discountType,
                                         ),
-                                        SizedBox(width: itemList[index].discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-                                        itemList[index].discount! > 0  ? Flexible(child: Text(
-                                          PriceConverter.convertPrice(itemController.getStartingPrice(itemList[index])),
-                                          style: robotoMedium.copyWith(
-                                            fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor,
-                                            decoration: TextDecoration.lineThrough,
-                                          ), textDirection: TextDirection.ltr,
-                                        )) : const SizedBox(),
-                                      ]),
+                                        discountLabel: popDiscLabel,
+                                        hasDiscount: (popItem.discount ?? 0) > 0,
+                                        mrpStrikethroughText: (popItem.discount ?? 0) > 0
+                                            ? PriceConverter.convertPrice(itemController.getStartingPrice(popItem))
+                                            : null,
+                                        youSaveFullText: ((popItem.discount ?? 0) > 0 && popSaved > 0)
+                                            ? 'You save ${PriceConverter.convertPrice(popSaved, forDM: true)}'
+                                            : null,
+                                        density: ItemPriceDiscountDensity.compact,
+                                      ),
                                     ),
                                     const Icon(Icons.add, size: 20),
                                   ]),

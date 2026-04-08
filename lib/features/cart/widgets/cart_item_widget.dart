@@ -13,6 +13,7 @@ import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/item_bottom_sheet.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/quantity_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -56,6 +57,15 @@ class _CartItemWidgetState extends State<CartItemWidget> {
     }
 
     double totalPrice = _calculatePriceWithVariation(cartModel: widget.cart, discount: discount, discountType: discountType);
+    final double cartBase = startingPrice ?? 0;
+    final double cartSaved = (discount != null && discount! > 0 && startingPrice != null)
+        ? PriceConverter.toFixed(
+            cartBase - (PriceConverter.convertWithDiscount(cartBase, discount, discountType) ?? cartBase),
+          )
+        : 0;
+    final String cartDiscLabel = (discount != null && discount! > 0)
+        ? PriceConverter.percentageCalculation(cartBase.toString(), discount!.toStringAsFixed(0), discountType!)
+        : '';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 0),
@@ -178,24 +188,21 @@ class _CartItemWidgetState extends State<CartItemWidget> {
 
                       const SizedBox(height: 2),
 
-                      Wrap(children: [
-                        Text(
-                          '${PriceConverter.convertPrice(startingPrice, discount: discount, discountType: discountType)}'
-                              '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice, discount: discount, discountType: discountType)}' : ''}',
-                          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall), textDirection: TextDirection.ltr,
-                        ),
-                        SizedBox(width: discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-
-                        discount > 0 ? Text(
-                          '${PriceConverter.convertPrice(startingPrice)}'
-                              '${endingPrice!= null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}',
-                          textDirection: TextDirection.ltr,
-                          style: robotoRegular.copyWith(
-                            color: Theme.of(context).disabledColor, decoration: TextDecoration.lineThrough,
-                            fontSize: Dimensions.fontSizeExtraSmall,
-                          ),
-                        ) : const SizedBox(),
-                      ]),
+                      ItemPriceDiscountBlock(
+                        discountedPriceText:
+                            '${PriceConverter.convertPrice(startingPrice, discount: discount, discountType: discountType)}'
+                            '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice, discount: discount, discountType: discountType)}' : ''}',
+                        discountLabel: cartDiscLabel,
+                        hasDiscount: discount! > 0,
+                        mrpStrikethroughText: discount! > 0
+                            ? '${PriceConverter.convertPrice(startingPrice)}'
+                                '${endingPrice != null ? ' - ${PriceConverter.convertPrice(endingPrice)}' : ''}'
+                            : null,
+                        youSaveFullText: (discount! > 0 && cartSaved > 0)
+                            ? 'You save ${PriceConverter.convertPrice(cartSaved, forDM: true)}'
+                            : null,
+                        density: ItemPriceDiscountDensity.compact,
+                      ),
 
                       widget.cart.item!.isPrescriptionRequired! ? Padding(
                         padding: EdgeInsets.symmetric(vertical: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeExtraSmall : 2),

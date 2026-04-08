@@ -17,6 +17,7 @@ import 'package:sixam_mart/common/widgets/cart_count_view.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/discount_tag.dart';
 import 'package:sixam_mart/common/widgets/hover/on_hover.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
 
 class ItemThatYouLoveCard extends StatelessWidget {
@@ -33,6 +34,14 @@ class ItemThatYouLoveCard extends StatelessWidget {
         ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
         : basePrice;
     final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
+    final String loveDiscountLabel = (discount != null && discountType != null && discount! > 0)
+        ? PriceConverter.percentageCalculation(
+            basePrice.toString(),
+            discount!.toStringAsFixed(0),
+            discountType!,
+          )
+        : '';
+
     return OnHover(
       isItem: true,
       child: Container(
@@ -116,30 +125,23 @@ class ItemThatYouLoveCard extends StatelessWidget {
                         final bool compact = constraints.maxHeight < 80;
 
                         Widget priceRow() {
-                          return Wrap(
-                            alignment: WrapAlignment.center,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              item.discount != null && item.discount! > 0 ? Text(
-                                PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(item)),
-                                style: robotoMedium.copyWith(
-                                  fontSize: Dimensions.fontSizeExtraSmall,
-                                  color: Theme.of(context).disabledColor,
-                                  decoration: TextDecoration.lineThrough,
-                                ),
-                                textDirection: TextDirection.ltr,
-                              ) : const SizedBox(),
-                              SizedBox(width: item.discount != null && item.discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-                              Text(
-                                PriceConverter.convertPrice(
-                                  Get.find<ItemController>().getStartingPrice(item),
-                                  discount: item.discount,
-                                  discountType: item.discountType,
-                                ),
-                                textDirection: TextDirection.ltr,
-                                style: robotoMedium,
-                              ),
-                            ],
+                          return ItemPriceDiscountBlock(
+                            discountedPriceText: PriceConverter.convertPrice(
+                              Get.find<ItemController>().getStartingPrice(item),
+                              discount: discount,
+                              discountType: discountType,
+                            ),
+                            discountLabel: loveDiscountLabel,
+                            hasDiscount: discount != null && discount! > 0,
+                            mrpStrikethroughText: (discount != null && discount! > 0)
+                                ? PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(item))
+                                : null,
+                            youSaveFullText: (discount != null && discount! > 0 && savedAmount > 0)
+                                ? 'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}'
+                                : null,
+                            density: ItemPriceDiscountDensity.compact,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            youSaveTextAlign: TextAlign.center,
                           );
                         }
 
@@ -171,7 +173,10 @@ class ItemThatYouLoveCard extends StatelessWidget {
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text(
                                   item.unitType ?? '',
-                                  style: robotoRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeExtraSmall),
+                                  style: robotoRegular.copyWith(
+                                    color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black,
+                                    fontSize: Dimensions.fontSizeSmall,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -180,21 +185,6 @@ class ItemThatYouLoveCard extends StatelessWidget {
 
                             const SizedBox(height: 4),
                             priceRow(),
-
-                            if(discount != null && discount > 0 && savedAmount > 0) Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Text(
-                                'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
-                                style: robotoMedium.copyWith(
-                                  fontSize: Dimensions.fontSizeExtraSmall,
-                                  color: Theme.of(context).primaryColor,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textDirection: TextDirection.ltr,
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
                           ],
                         );
                       },

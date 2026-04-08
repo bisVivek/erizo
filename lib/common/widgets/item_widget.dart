@@ -21,6 +21,7 @@ import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/discount_tag.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
 import 'package:sixam_mart/common/widgets/organic_tag.dart';
 import 'package:sixam_mart/features/store/screens/store_screen.dart';
@@ -49,7 +50,6 @@ class ItemWidget extends StatelessWidget {
     final bool ltr = Get.find<LocalizationController>().isLtr;
     final SplashController splashController = Get.find<SplashController>();
     final configModel = splashController.configModel!;
-    final String currencySymbol = configModel.currencySymbol ?? '₹';
     bool desktop = ResponsiveHelper.isDesktop(context);
     double? discount;
     String? discountType;
@@ -200,8 +200,8 @@ class ItemWidget extends StatelessWidget {
                               child: Text(
                                 '(${ item!.unitType ?? ''})',
                                 style: robotoRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeExtraSmall,
-                                  color: Theme.of(context).hintColor,
+                                  fontSize: Dimensions.fontSizeSmall,
+                                  color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -280,67 +280,20 @@ class ItemWidget extends StatelessWidget {
                               style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
                             ),
 
-                          ]) : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _PricePill(
-                                    currencySymbol: currencySymbol,
-                                    discountedPrice: discountedPrice,
-                                    discountLabel: discountLabel,
-                                    isDiscounted: (discount != null && discountType != null && discount! > 0),
-                                  ),
-                                ],
-                              ),
-                              if(discount != null && discount! > 0) ...[
-                                const SizedBox(height: 1),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '${'mrp'.tr.toUpperCase()}:',
-                                      style: robotoBold.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                                      ),
-                                      textDirection: TextDirection.ltr,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _formatPriceSymbolFirst(
-                                        currencySymbol: currencySymbol,
-                                        value: basePrice,
-                                        forDM: true,
-                                      ),
-                                      style: robotoBold.copyWith(
-                                        fontSize: Dimensions.fontSizeDefault,
-                                        color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.72)
-                                            ?? Theme.of(context).disabledColor,
-                                        decoration: TextDecoration.lineThrough,
-                                        decorationThickness: 2,
-                                      ),
-                                      textDirection: TextDirection.ltr,
-                                    ),
-                                  ],
-                                ),
-                                if(savedAmount > 0) ...[
-                                  const SizedBox(height: 1),
-                                  Text(
-                                    'You save ${_formatPriceSymbolFirst(currencySymbol: currencySymbol, value: savedAmount, forDM: true)}',
-                                    style: robotoBold.copyWith(
-                                      fontSize: Dimensions.fontSizeSmall + 1,
-                                      color: Color.alphaBlend(
-                                        Colors.white.withValues(alpha: 0.18),
-                                        Theme.of(context).primaryColor,
-                                      ),
-                                    ),
-                                    textDirection: TextDirection.ltr,
-                                  ),
-                                ],
-                              ],
-                            ],
+                          ]) : ItemPriceDiscountBlock(
+                            discountedPriceText: PriceConverter.convertPrice(
+                              item!.price,
+                              discount: discount,
+                              discountType: discountType,
+                            ),
+                            discountLabel: discountLabel,
+                            hasDiscount: discount != null && discountType != null && discount! > 0,
+                            mrpStrikethroughText: (discount != null && discount! > 0)
+                                ? PriceConverter.convertPrice(item!.price)
+                                : null,
+                            youSaveFullText: (discount != null && discount! > 0 && savedAmount > 0)
+                                ? 'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}'
+                                : null,
                           ),
 
                         ]),
@@ -406,82 +359,6 @@ class ItemWidget extends StatelessWidget {
         ) : const SizedBox(),
 
       ],
-    );
-  }
-}
-
-String _formatPriceSymbolFirst({
-  required String currencySymbol,
-  required double value,
-  required bool forDM,
-}) {
-  final int digits = forDM ? 0 : Get.find<SplashController>().configModel!.digitAfterDecimalPoint!;
-  final String fixed = PriceConverter
-      .toFixed(value)
-      .toStringAsFixed(digits)
-      .replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},');
-  return '$currencySymbol $fixed';
-}
-
-class _PricePill extends StatelessWidget {
-  final String currencySymbol;
-  final double discountedPrice;
-  final String discountLabel;
-  final bool isDiscounted;
-  const _PricePill({
-    required this.currencySymbol,
-    required this.discountedPrice,
-    required this.discountLabel,
-    required this.isDiscounted,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final Color base = Theme.of(context).primaryColor;
-    final Color dark = Color.alphaBlend(Colors.black.withValues(alpha: 0.14), base);
-    final Color light = Color.alphaBlend(Colors.white.withValues(alpha: 0.08), base);
-
-    const EdgeInsets segPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 4);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: IntrinsicHeight(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              color: dark,
-              padding: segPadding,
-              alignment: Alignment.center,
-              child: Text(
-                _formatPriceSymbolFirst(currencySymbol: currencySymbol, value: discountedPrice, forDM: true),
-                style: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeLarge + 1,
-                  color: Colors.white,
-                  height: 1,
-                ),
-                textDirection: TextDirection.ltr,
-              ),
-            ),
-            if(isDiscounted && discountLabel.isNotEmpty)
-              Container(
-                color: light,
-                padding: segPadding,
-                alignment: Alignment.center,
-                child: Text(
-                  discountLabel,
-                  style: robotoBold.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    color: Colors.white.withValues(alpha: 0.95),
-                    height: 1,
-                  ),
-                  textDirection: TextDirection.ltr,
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

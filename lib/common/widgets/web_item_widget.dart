@@ -17,6 +17,7 @@ import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/discount_tag.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
 import 'package:sixam_mart/common/widgets/organic_tag.dart';
 import 'package:sixam_mart/common/widgets/rating_bar.dart';
@@ -64,6 +65,13 @@ class WebItemWidget extends StatelessWidget {
         ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
         : basePrice;
     final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
+    final String discountLabelWeb = (!isStore && discount != null && discountType != null && discount! > 0)
+        ? PriceConverter.percentageCalculation(
+            basePrice.toString(),
+            discount!.toStringAsFixed(0),
+            discountType!,
+          )
+        : '';
 
     return TextHover(
       builder: (hovered) {
@@ -188,60 +196,52 @@ class WebItemWidget extends StatelessWidget {
                               isStore ? RatingBar(
                                 rating: isStore ? store!.avgRating : item!.avgRating, size: desktop ? 15 : 12,
                                 ratingCount: isStore ? store!.ratingCount : item!.ratingCount,
-                              ) : Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      PriceConverter.convertPrice(item!.price, discount: discount, discountType: discountType),
-                                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall), textDirection: TextDirection.ltr,
-                                    ),
-                                    SizedBox(width: discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-
-                                    discount > 0 ? Text(
-                                      PriceConverter.convertPrice(item!.price),
-                                      style: robotoMedium.copyWith(
-                                        fontSize: Dimensions.fontSizeOverSmall,
-                                        color: Theme.of(context).disabledColor,
-                                        decoration: TextDecoration.lineThrough,
-                                      ), textDirection: TextDirection.ltr,
-                                    ) : const SizedBox(),
-                                  ],
-                                ),
-
-                                Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 3, horizontal: Dimensions.paddingSizeSmall),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
-                                    borderRadius: BorderRadius.circular(50)
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
+                              ) : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Icon(Icons.star, color: Theme.of(context).primaryColor, size: 12),
-                                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                      Text(
-                                        item!.ratingCount.toString(),
-                                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeOverSmall, color: Theme.of(context).primaryColor),
+                                      Expanded(
+                                        child: ItemPriceDiscountBlock(
+                                          discountedPriceText: PriceConverter.convertPrice(
+                                            item!.price,
+                                            discount: discount,
+                                            discountType: discountType,
+                                          ),
+                                          discountLabel: discountLabelWeb,
+                                          hasDiscount: !isStore && (discount ?? 0) > 0,
+                                          mrpStrikethroughText: (!isStore && (discount ?? 0) > 0)
+                                              ? PriceConverter.convertPrice(item!.price)
+                                              : null,
+                                          youSaveFullText: (!isStore && (discount ?? 0) > 0 && savedAmount > 0)
+                                              ? 'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}'
+                                              : null,
+                                          density: ItemPriceDiscountDensity.compact,
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: Dimensions.paddingSizeSmall),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
+                                          borderRadius: BorderRadius.circular(50)
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Icon(Icons.star, color: Theme.of(context).primaryColor, size: 12),
+                                            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                                            Text(
+                                              item!.ratingCount.toString(),
+                                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeOverSmall, color: Theme.of(context).primaryColor),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ),
-                                )
-
-
-                              ]),
-                              if(!isStore && (discount ?? 0) > 0 && savedAmount > 0) Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Text(
-                                  'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
-                                  style: robotoMedium.copyWith(
-                                    fontSize: Dimensions.fontSizeOverSmall,
-                                    color: Theme.of(context).primaryColor,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textDirection: TextDirection.ltr,
-                                ),
+                                ],
                               ),
                             ]),
                           ),

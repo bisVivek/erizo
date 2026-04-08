@@ -28,7 +28,14 @@ class ModuleView extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
       GetBuilder<BannerController>(builder: (bannerController) {
-        return const BannerView(isFeatured: true);
+        final bool hasFeaturedBanner = bannerController.featuredBannerList != null && bannerController.featuredBannerList!.isNotEmpty;
+        final bool hasRegularBanner = bannerController.bannerImageList != null && bannerController.bannerImageList!.isNotEmpty;
+        if(hasFeaturedBanner) {
+          return const BannerView(isFeatured: true);
+        } else if(hasRegularBanner) {
+          return const BannerView(isFeatured: false);
+        }
+        return const SizedBox();
       }),
 
       splashController.moduleList != null ? splashController.moduleList!.isNotEmpty ? SizedBox(
@@ -94,7 +101,6 @@ class ModuleView extends StatelessWidget {
       GetBuilder<AddressController>(builder: (locationController) {
         List<AddressModel?> addressList = [];
         if(AuthHelper.isLoggedIn() && locationController.addressList != null) {
-          addressList = [];
           bool contain = false;
           if(AddressHelper.getUserAddressFromSharedPref()!.id != null) {
             for(int index=0; index<locationController.addressList!.length; index++) {
@@ -108,47 +114,24 @@ class ModuleView extends StatelessWidget {
             addressList.add(AddressHelper.getUserAddressFromSharedPref());
           }
           addressList.addAll(locationController.addressList!);
+        } else {
+          addressList.add(AddressHelper.getUserAddressFromSharedPref());
         }
-        return (!AuthHelper.isLoggedIn() || locationController.addressList != null) ? addressList.isNotEmpty ? Column(
+
+        return (!AuthHelper.isLoggedIn() || locationController.addressList != null) ? Column(
           children: [
-
             const SizedBox(height: Dimensions.paddingSizeLarge),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
               child: TitleWidget(title: 'deliver_to'.tr),
             ),
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-            SizedBox(
-              height: 80,
-              child: ListView.builder(
-                physics: const BouncingScrollPhysics(),
-                itemCount: addressList.length,
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeExtraSmall),
-                itemBuilder: (context, index) {
-                  return Container(
-                    width: 300,
-                    padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-                    child: AddressWidget(
-                      address: addressList[index],
-                      fromAddress: false,
-                      onTap: () {
-                        if(AddressHelper.getUserAddressFromSharedPref()!.id != addressList[index]!.id) {
-                          Get.dialog(const CustomLoaderWidget(), barrierDismissible: false);
-                          Get.find<LocationController>().saveAddressAndNavigate(
-                            addressList[index], false, null, false, ResponsiveHelper.isDesktop(context),
-                          );
-                        }
-                      },
-                    ),
-                  );
-                },
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+              child: _DeliverToCard(address: addressList.isNotEmpty ? addressList.first : null),
             ),
           ],
-        ) : const SizedBox() : AddressShimmer(isEnabled: AuthHelper.isLoggedIn() && locationController.addressList == null);
+        ) : AddressShimmer(isEnabled: AuthHelper.isLoggedIn() && locationController.addressList == null);
       }),
 
       const PopularStoreView(isPopular: false, isFeatured: true),
@@ -156,6 +139,51 @@ class ModuleView extends StatelessWidget {
       const SizedBox(height: 120),
 
     ]);
+  }
+}
+
+class _DeliverToCard extends StatelessWidget {
+  final AddressModel? address;
+  const _DeliverToCard({required this.address});
+
+  @override
+  Widget build(BuildContext context) {
+    final String title = address?.addressType?.tr ?? 'others'.tr;
+    final String subtitle = address?.address ?? 'select_location'.tr;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.12)),
+      ),
+      child: InkWell(
+        onTap: () => Get.find<LocationController>().navigateToLocationScreen('home'),
+        child: Row(
+          children: [
+            Icon(Icons.grid_view_rounded, color: Theme.of(context).primaryColor, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: robotoRegular.copyWith(color: Theme.of(context).disabledColor),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

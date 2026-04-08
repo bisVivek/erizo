@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/flash_sale/controllers/flash_sale_controller.dart';
 import 'package:sixam_mart/features/home/widgets/web/web_recomanded_store_view_widget.dart';
@@ -80,25 +81,39 @@ class _WebFlashSaleViewWidgetState extends State<WebFlashSaleViewWidget> {
           ) : const SizedBox(),
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),*/
 
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-
-            item.discount != null && item.discount! > 0  ? Flexible(child: Text(
-              PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(item)),
-              style: robotoMedium.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor,
-                decoration: TextDecoration.lineThrough,
-              ), textDirection: TextDirection.ltr,
-            )) : const SizedBox(),
-            SizedBox(width: item.discount != null && item.discount! > 0 ? Dimensions.paddingSizeExtraSmall : 0),
-
-            Flexible(child: Text(
-              PriceConverter.convertPrice(
-                Get.find<ItemController>().getStartingPrice(item), discount: item.discount,
-                discountType: item.discountType,
-              ),
-              textDirection: TextDirection.ltr, style: robotoMedium,
-            )),
-          ]),
+          Builder(
+            builder: (context) {
+              final Item fsItem = item!;
+              final double fsBase = Get.find<ItemController>().getStartingPrice(fsItem) ?? 0;
+              final double? fsDiscount = fsItem.storeDiscount == 0 ? fsItem.discount : fsItem.storeDiscount;
+              final String? fsDiscountType = fsItem.storeDiscount == 0 ? fsItem.discountType : 'percent';
+              final double fsDiscounted = (fsDiscount != null && fsDiscountType != null && fsDiscount > 0)
+                  ? (PriceConverter.convertWithDiscount(fsBase, fsDiscount, fsDiscountType) ?? fsBase)
+                  : fsBase;
+              final double fsSaved = (fsBase - fsDiscounted) > 0 ? PriceConverter.toFixed(fsBase - fsDiscounted) : 0;
+              final String fsLabel = (fsDiscount != null && fsDiscountType != null && fsDiscount > 0)
+                  ? PriceConverter.percentageCalculation(fsBase.toString(), fsDiscount!.toStringAsFixed(0), fsDiscountType!)
+                  : '';
+              return ItemPriceDiscountBlock(
+                discountedPriceText: PriceConverter.convertPrice(
+                  Get.find<ItemController>().getStartingPrice(fsItem),
+                  discount: fsDiscount,
+                  discountType: fsDiscountType,
+                ),
+                discountLabel: fsLabel,
+                hasDiscount: fsDiscount != null && fsDiscount > 0,
+                mrpStrikethroughText: (fsDiscount != null && fsDiscount > 0)
+                    ? PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(fsItem))
+                    : null,
+                youSaveFullText: (fsDiscount != null && fsDiscount > 0 && fsSaved > 0)
+                    ? 'You save ${PriceConverter.convertPrice(fsSaved, forDM: true)}'
+                    : null,
+                density: ItemPriceDiscountDensity.compact,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                youSaveTextAlign: TextAlign.center,
+              );
+            },
+          ),
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
           /*Padding(

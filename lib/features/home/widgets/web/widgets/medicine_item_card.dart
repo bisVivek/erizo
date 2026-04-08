@@ -16,6 +16,7 @@ import 'package:sixam_mart/common/widgets/cart_count_view.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/discount_tag.dart';
 import 'package:sixam_mart/common/widgets/hover/on_hover.dart';
+import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/organic_tag.dart';
 
 class MedicineItemCard extends StatelessWidget {
@@ -32,6 +33,13 @@ class MedicineItemCard extends StatelessWidget {
         ? (PriceConverter.convertWithDiscount(basePrice, discount, discountType) ?? basePrice)
         : basePrice;
     final double savedAmount = (basePrice - discountedPrice) > 0 ? PriceConverter.toFixed(basePrice - discountedPrice) : 0;
+    final String medicineDiscLabel = (discount != null && discountType != null && discount! > 0)
+        ? PriceConverter.percentageCalculation(
+            basePrice.toString(),
+            discount!.toStringAsFixed(0),
+            discountType!,
+          )
+        : '';
 
     return OnHover(
       isItem: true,
@@ -130,44 +138,41 @@ class MedicineItemCard extends StatelessWidget {
 
                         ]),
 
-                      item.discount != null && item.discount! > 0  ? Text(
-                        PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(item)),
-                        style: robotoMedium.copyWith(
-                          fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).disabledColor,
-                          decoration: TextDecoration.lineThrough,
-                        ), textDirection: TextDirection.ltr,
-                      ) : const SizedBox(),
-
-                      Align(
-                        alignment: isShop ? Alignment.center : Alignment.centerLeft,
-                        child: Row(mainAxisAlignment: isShop ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
-                          Text(
-                            PriceConverter.convertPrice(
-                              Get.find<ItemController>().getStartingPrice(item), discount: item.discount,
-                              discountType: item.discountType,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: ItemPriceDiscountBlock(
+                              discountedPriceText: PriceConverter.convertPrice(
+                                Get.find<ItemController>().getStartingPrice(item),
+                                discount: item.discount,
+                                discountType: item.discountType,
+                              ),
+                              discountLabel: medicineDiscLabel,
+                              hasDiscount: item.discount != null && item.discount! > 0,
+                              mrpStrikethroughText: (item.discount != null && item.discount! > 0)
+                                  ? PriceConverter.convertPrice(Get.find<ItemController>().getStartingPrice(item))
+                                  : null,
+                              youSaveFullText: (item.discount != null && item.discount! > 0 && savedAmount > 0)
+                                  ? 'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}'
+                                  : null,
+                              density: ItemPriceDiscountDensity.compact,
+                              crossAxisAlignment: isShop ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                              youSaveTextAlign: isShop ? TextAlign.center : null,
                             ),
-                            textDirection: TextDirection.ltr, style: robotoMedium,
                           ),
-                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                          (Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && item.unitType != null) ? Text(
-                            '/ ${ item.unitType ?? ''}',
-                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-                          ) : const SizedBox(),
-                        ]),
-                      ),
-                      if(item.discount != null && item.discount! > 0 && savedAmount > 0) Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          'You save ${PriceConverter.convertPrice(savedAmount, forDM: true)}',
-                          style: robotoMedium.copyWith(
-                            fontSize: Dimensions.fontSizeExtraSmall,
-                            color: Theme.of(context).primaryColor,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textDirection: TextDirection.ltr,
-                        ),
+                          if (Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && item.unitType != null)
+                            Padding(
+                              padding: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall, bottom: 2),
+                              child: Text(
+                                '/ ${item.unitType ?? ''}',
+                                style: robotoRegular.copyWith(
+                                  fontSize: Dimensions.fontSizeSmall,
+                                  color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                     ),
