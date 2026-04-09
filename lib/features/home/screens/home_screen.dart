@@ -31,6 +31,7 @@ import 'package:sixam_mart/features/rental_module/home/screens/taxi_home_screen.
 import 'package:sixam_mart/features/rental_module/rental_cart_screen/controllers/taxi_cart_controller.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
+import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
@@ -322,20 +323,104 @@ class _HomeScreenState extends State<HomeScreen> {
                             }),
                           ),
                         )),
-                        InkWell(
-                          child: GetBuilder<NotificationController>(builder: (notificationController) {
-                            return Stack(children: [
-                              Icon(CupertinoIcons.bell, size: 25, color: Theme.of(context).textTheme.bodyLarge!.color),
-                              notificationController.hasNotification ? Positioned(top: 0, right: 0, child: Container(
-                                height: 10, width: 10, decoration: BoxDecoration(
-                                color: Theme.of(context).primaryColor, shape: BoxShape.circle,
-                                border: Border.all(width: 1, color: Theme.of(context).cardColor),
+                        GetBuilder<ProfileController>(builder: (profileController) {
+                          final bool showWalletChip = AuthHelper.isLoggedIn()
+                              && splashController.configModel!.customerWalletStatus == 1
+                              && profileController.userInfoModel != null;
+                          return Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                            InkWell(
+                              child: GetBuilder<NotificationController>(builder: (notificationController) {
+                                return Stack(children: [
+                                  Icon(CupertinoIcons.bell, size: 25, color: Theme.of(context).textTheme.bodyLarge!.color),
+                                  notificationController.hasNotification ? Positioned(top: 0, right: 0, child: Container(
+                                    height: 10, width: 10, decoration: BoxDecoration(
+                                    color: Theme.of(context).primaryColor, shape: BoxShape.circle,
+                                    border: Border.all(width: 1, color: Theme.of(context).cardColor),
+                                  ),
+                                  )) : const SizedBox(),
+                                ]);
+                              }),
+                              onTap: () => Get.toNamed(RouteHelper.getNotificationRoute()),
+                            ),
+                            if(showWalletChip) ...[
+                              const SizedBox(width: Dimensions.paddingSizeSmall),
+                              InkWell(
+                                onTap: () => Get.toNamed(RouteHelper.getWalletRoute()),
+                                borderRadius: BorderRadius.circular(13),
+                                child: Container(
+                                  height: 42,
+                                  padding: const EdgeInsets.fromLTRB(7, 4, 7, 3),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).cardColor,
+                                    borderRadius: BorderRadius.circular(13),
+                                    border: Border.all(color: const Color(0xFFEE4D4D), width: 1.2),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.06),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 1),
+                                      ),
+                                    ],
+                                  ),
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(minWidth: 96, maxWidth: 128),
+                                    child: IntrinsicWidth(
+                                      child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Container(
+                                              height: 16,
+                                              width: 16,
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFF1FB86A),
+                                                borderRadius: BorderRadius.circular(5),
+                                              ),
+                                              child: const Icon(Icons.currency_rupee_rounded, size: 11, color: Colors.white),
+                                            ),
+                                            const SizedBox(width: 3),
+                                            Text(
+                                              PriceConverter.convertPrice(profileController.userInfoModel!.walletBalance ?? 0),
+                                              style: robotoBold.copyWith(
+                                                fontSize: 13,
+                                                color: const Color(0xFF16914D),
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ],
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.8),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFEE4D4D),
+                                            borderRadius: BorderRadius.circular(7),
+                                          ),
+                                          child: Text(
+                                            'ERIZO CASH',
+                                            textAlign: TextAlign.center,
+                                            style: robotoBold.copyWith(
+                                              fontSize: 8.2,
+                                              color: Colors.white,
+                                              letterSpacing: 0.35,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  ),
+                                ),
                               ),
-                              )) : const SizedBox(),
-                            ]);
-                          }),
-                          onTap: () => Get.toNamed(RouteHelper.getNotificationRoute()),
-                        ),
+                            ],
+                            ],
+                          );
+                        }),
                       ]),
                     )),
                     actions: const [SizedBox()],
