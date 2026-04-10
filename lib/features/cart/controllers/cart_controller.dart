@@ -163,9 +163,6 @@ class CartController extends GetxController implements GetxService {
   }
 
   Future<void> setQuantity(bool isIncrement, int cartIndex, int? stock, int ? quantityLimit) async {
-    _isLoading = true;
-    update();
-
     _cartList[cartIndex].quantity = await cartServiceInterface.decideItemQuantity(isIncrement, _cartList, cartIndex, stock, quantityLimit, Get.find<SplashController>().configModel!.moduleConfig!.module!.stock!);
 
     double discountedPrice = await cartServiceInterface.calculateDiscountedPrice(_cartList[cartIndex], _cartList[cartIndex].quantity!, ModuleHelper.getModuleConfig(_cartList[cartIndex].item!.moduleType).newVariation!);
@@ -173,7 +170,10 @@ class CartController extends GetxController implements GetxService {
      await Get.find<ItemController>().setExistInCart(_cartList[cartIndex].item, null, notify: true);
     }
 
-    await updateCartQuantityOnline(_cartList[cartIndex].id!, discountedPrice, _cartList[cartIndex].quantity!);
+    calculationCart();
+    update();
+
+    await updateCartQuantityOnline(_cartList[cartIndex].id!, discountedPrice, _cartList[cartIndex].quantity!, silent: true);
 
   }
 
@@ -245,29 +245,40 @@ class CartController extends GetxController implements GetxService {
     return success;
   }
 
-  Future<void> updateCartQuantityOnline(int cartId, double price, int quantity) async {
-    _isLoading = true;
-    update();
+  Future<void> updateCartQuantityOnline(int cartId, double price, int quantity, {bool silent = false}) async {
+    if (!silent) {
+      _isLoading = true;
+      update();
+    }
     bool success = await cartServiceInterface.updateCartQuantityOnline(cartId, price, quantity);
     if(success) {
-      await getCartDataOnline();
+      await getCartDataOnline(silent: silent);
       calculationCart();
       await Future.delayed(const Duration(milliseconds: 200));
+    } else if (silent) {
+      await getCartDataOnline(silent: true);
     }
-    _isLoading = false;
+    if (!silent) {
+      _isLoading = false;
+    }
     update();
   }
 
-  Future<void> getCartDataOnline() async {
+  Future<void> getCartDataOnline({bool silent = false}) async {
     if(ModuleHelper.getModule() != null || ModuleHelper.getCacheModule() != null) {
-      _isLoading = true;
+      if (!silent) {
+        _isLoading = true;
+        update();
+      }
       List<OnlineCartModel>? onlineCartList = await cartServiceInterface.getCartDataOnline();
       if(onlineCartList != null) {
         _cartList = [];
         _cartList.addAll(cartServiceInterface.formatOnlineCartToLocalCart(onlineCartModel: onlineCartList));
         calculationCart();
       }
-      _isLoading = false;
+      if (!silent) {
+        _isLoading = false;
+      }
       update();
     }
   }
