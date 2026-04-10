@@ -13,6 +13,7 @@ import 'package:sixam_mart/features/item/domain/models/item_model.dart';
 import 'package:sixam_mart/common/models/module_model.dart';
 import 'package:sixam_mart/features/store/domain/models/store_model.dart';
 import 'package:sixam_mart/helper/date_converter.dart';
+import 'package:sixam_mart/helper/item_stock_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
@@ -23,6 +24,7 @@ import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/discount_tag.dart';
 import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
+import 'package:sixam_mart/common/widgets/out_of_stock_badge.dart';
 import 'package:sixam_mart/common/widgets/organic_tag.dart';
 import 'package:sixam_mart/features/store/screens/store_screen.dart';
 import 'package:flutter/material.dart';
@@ -68,10 +70,13 @@ class ItemWidget extends StatelessWidget {
       discountType = item!.discountType ?? 'percent';
       isAvailable = DateConverter.isAvailable(item!.availableTimeStarts, item!.availableTimeEnds);
     }
+    final bool oos = !isStore && item != null && itemIsOutOfStock(item!);
 
     return Stack(
       children: [
-        Container(
+        Opacity(
+          opacity: oos ? 0.55 : 1,
+          child: Container(
           margin: ResponsiveHelper.isDesktop(context) ? null : const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
@@ -158,6 +163,14 @@ class ItemWidget extends StatelessWidget {
                         !isStore ? OrganicTag(item: item!, placeInImage: true) : const SizedBox(),
 
                         isAvailable ? const SizedBox() : NotAvailableWidget(isStore: isStore),
+
+                        if (oos)
+                          Positioned(
+                            top: 6,
+                            right: ltr ? 6 : null,
+                            left: ltr ? null : 6,
+                            child: const OutOfStockBadge(),
+                          ),
 
                         Positioned(
                           top: 5, left: 5,
@@ -335,6 +348,7 @@ class ItemWidget extends StatelessWidget {
               }
             ),
           ),
+        ),
         ),
 
         (!isStore && isCornerTag! == false && discount != null && discountType != null && discount! > 0) ? Positioned(

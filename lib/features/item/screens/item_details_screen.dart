@@ -444,14 +444,17 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
 
                 GetBuilder<CartController>(
                   builder: (cartController) {
+                    final bool oos = Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0;
                     return Container(
                       width: 1170,
                       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      child: CustomButton(
+                      child: Opacity(
+                        opacity: oos ? 0.55 : 1,
+                        child: CustomButton(
                         isLoading: cartController.isLoading,
-                        buttonText: (Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0) ? 'out_of_stock'.tr
+                        buttonText: oos ? 'out_of_stock'.tr
                             : itemController.item!.availableDateStarts != null ? 'order_now'.tr : itemController.cartIndex != -1 ? 'update_in_cart'.tr : 'add_to_cart'.tr,
-                        onPressed: (!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) ?  () async {
+                        onPressed: oos ? () => showCustomSnackBar('item_currently_out_of_stock'.tr) : () async {
                           if(!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) {
                             if(itemController.item!.availableDateStarts != null) {
                               Get.toNamed(RouteHelper.getCheckoutRoute('campaign'), arguments: CheckoutScreen(
@@ -511,7 +514,8 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                               }
                             }
                           }
-                        } : null,
+                        },
+                      ),
                       ),
                     );
                   }
@@ -595,7 +599,7 @@ class QuantityButton extends StatelessWidget {
             if(quantity! < stock! || !Get.find<SplashController>().configModel!.moduleConfig!.module!.stock!) {
               Get.find<CartController>().setQuantity(true, cartIndex, stock, quantityLimit);
             }else {
-              showCustomSnackBar('out_of_stock'.tr);
+              showCustomSnackBar('item_currently_out_of_stock'.tr);
             }
           }
         } else {
@@ -605,7 +609,7 @@ class QuantityButton extends StatelessWidget {
             if(quantity! < stock! || !Get.find<SplashController>().configModel!.moduleConfig!.module!.stock!) {
               Get.find<ItemController>().setQuantity(true, stock, quantityLimit);
             }else {
-              showCustomSnackBar('out_of_stock'.tr);
+              showCustomSnackBar('item_currently_out_of_stock'.tr);
             }
           }
 

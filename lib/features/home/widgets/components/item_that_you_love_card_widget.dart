@@ -7,6 +7,7 @@ import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/language/controllers/language_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
+import 'package:sixam_mart/helper/item_stock_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -19,6 +20,7 @@ import 'package:sixam_mart/common/widgets/discount_tag.dart';
 import 'package:sixam_mart/common/widgets/hover/on_hover.dart';
 import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
+import 'package:sixam_mart/common/widgets/out_of_stock_badge.dart';
 
 class ItemThatYouLoveCard extends StatelessWidget {
   final Item item;
@@ -41,10 +43,13 @@ class ItemThatYouLoveCard extends StatelessWidget {
             discountType!,
           )
         : '';
+    final bool oos = itemIsOutOfStock(item);
 
     return OnHover(
       isItem: true,
-      child: Container(
+      child: Opacity(
+        opacity: oos ? 0.55 : 1,
+        child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
           color: Theme.of(context).cardColor,
@@ -92,6 +97,14 @@ class ItemThatYouLoveCard extends StatelessWidget {
                     ),
 
                     Get.find<ItemController>().isAvailable(item) ? const SizedBox() : const NotAvailableWidget(),
+
+                    if (oos)
+                      const Positioned(
+                        top: 8,
+                        left: 8,
+                        right: 8,
+                        child: Center(child: OutOfStockBadge()),
+                      ),
 
                     Positioned(
                       bottom: -10, left: 0, right: 0,
@@ -199,6 +212,7 @@ class ItemThatYouLoveCard extends StatelessWidget {
               ]);
             }
           ),
+        ),
         ),
       ),
     );

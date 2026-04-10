@@ -218,7 +218,7 @@ class ItemService implements ItemServiceInterface {
     int quantity = qty;
     if (isIncrement) {
       if(moduleStock && quantity >= stock!) {
-        showCustomSnackBar('out_of_stock'.tr);
+        showCustomSnackBar('item_currently_out_of_stock'.tr);
       }else {
         if(quantityLimit != null ){
           if(quantity >= quantityLimit && quantityLimit != 0) {

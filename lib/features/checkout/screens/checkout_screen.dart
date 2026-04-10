@@ -95,8 +95,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       Get.find<CheckoutController>().resetOrderTax();
       Get.find<CheckoutController>().initAdditionData();
       Get.find<CheckoutController>().streetNumberController.text = AddressHelper.getUserAddressFromSharedPref()!.streetNumber ?? '';
-      Get.find<CheckoutController>().houseController.text = AddressHelper.getUserAddressFromSharedPref()!.house ?? '';
-      Get.find<CheckoutController>().floorController.text = AddressHelper.getUserAddressFromSharedPref()!.floor ?? '';
+      Get.find<CheckoutController>().pincodeController.text = AddressHelper.getUserAddressFromSharedPref()!.house ?? '';
       Get.find<CheckoutController>().couponController.text = '';
 
       Get.find<CheckoutController>().getDmTipMostTapped();
@@ -616,8 +615,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                     '${Get.find<ProfileController>().userInfoModel!.lName}',
                 contactPersonNumber: finalAddress.contactPersonNumber ?? Get.find<ProfileController>().userInfoModel!.phone,
                 streetNumber: isGuestLogIn ? finalAddress.streetNumber??'' : checkoutController.streetNumberController.text.trim(),
-                house: isGuestLogIn ? finalAddress.house??'' : checkoutController.houseController.text.trim(),
-                floor: isGuestLogIn ? finalAddress.floor??'' : checkoutController.floorController.text.trim(),
+                house: isGuestLogIn ? finalAddress.house??'' : checkoutController.pincodeController.text.trim(),
+                floor: isGuestLogIn ? finalAddress.floor??'' : '',
                 discountAmount: discount, taxAmount: tax, receiverDetails: null, parcelCategoryId: null,
                 chargePayer: null, dmTips: (checkoutController.orderType == 'take_away' || checkoutController.tipController.text == 'not_now') ? '' : checkoutController.tipController.text.trim(),
                 cutlery: Get.find<CartController>().addCutlery ? 1 : 0,

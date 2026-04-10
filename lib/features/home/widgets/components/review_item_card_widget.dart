@@ -6,6 +6,8 @@ import 'package:sixam_mart/common/widgets/hover/text_hover.dart';
 import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
+import 'package:sixam_mart/common/widgets/out_of_stock_badge.dart';
+import 'package:sixam_mart/helper/item_stock_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -39,12 +41,15 @@ class ReviewItemCard extends StatelessWidget {
     final String discountLabel = (item != null && discount != null && discountType != null && discount > 0)
         ? PriceConverter.percentageCalculation(basePrice.toString(), discount.toStringAsFixed(0), discountType!)
         : '';
+    final bool oos = item != null && itemIsOutOfStock(item!);
 
     return TextHover(
       builder: (hovered) {
-        return OnHover(
-          isItem: true,
-          child: isShop ? Container(
+        late final Widget card;
+        if (isShop) {
+          card = Opacity(
+            opacity: oos ? 0.55 : 1,
+            child: Container(
             width: 180,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
@@ -81,6 +86,14 @@ class ReviewItemCard extends StatelessWidget {
                       discount: Get.find<ItemController>().getDiscount(item!),
                       discountType: Get.find<ItemController>().getDiscountType(item!),
                     ),
+
+                    if (oos)
+                      const Positioned(
+                        top: 8,
+                        left: 8,
+                        right: 8,
+                        child: Center(child: OutOfStockBadge()),
+                      ),
                   ],
                   ),
                 ),
@@ -132,7 +145,12 @@ class ReviewItemCard extends StatelessWidget {
                 ),
               ]),
             ),
-          ) : Container(
+          ),
+        );
+        } else {
+          card = Opacity(
+            opacity: oos ? 0.55 : 1,
+            child: Container(
             width: 210, height: 285,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
@@ -176,6 +194,14 @@ class ReviewItemCard extends StatelessWidget {
                   ),
 
                   OrganicTag(item: item!, placeInImage: false),
+
+                  if (oos)
+                    const Positioned(
+                      top: 8,
+                      left: 8,
+                      right: 8,
+                      child: Center(child: OutOfStockBadge()),
+                    ),
 
                   Positioned(
                     bottom: 0, left: 0, right: 0,
@@ -302,7 +328,12 @@ class ReviewItemCard extends StatelessWidget {
             ]),
           ),
         );
-      }
+        }
+        return OnHover(
+          isItem: true,
+          child: card,
+        );
+      },
     );
   }
 }

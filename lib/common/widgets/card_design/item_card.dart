@@ -17,7 +17,9 @@ import 'package:sixam_mart/common/widgets/discount_tag.dart';
 import 'package:sixam_mart/common/widgets/item_price_discount_view.dart';
 import 'package:sixam_mart/common/widgets/hover/on_hover.dart';
 import 'package:sixam_mart/common/widgets/not_available_widget.dart';
+import 'package:sixam_mart/common/widgets/out_of_stock_badge.dart';
 import 'package:sixam_mart/common/widgets/organic_tag.dart';
+import 'package:sixam_mart/helper/item_stock_helper.dart';
 
 class ItemCard extends StatelessWidget {
   final Item item;
@@ -44,11 +46,14 @@ class ItemCard extends StatelessWidget {
             discountType!,
           )
         : '';
+    final bool oos = itemIsOutOfStock(item);
 
     return OnHover(
       isItem: true,
       child: Stack(children: [
-        Container(
+        Opacity(
+          opacity: oos ? 0.55 : 1,
+          child: Container(
           width: 200,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
@@ -101,20 +106,13 @@ class ItemCard extends StatelessWidget {
 
                       OrganicTag(item: item, placeInImage: false),
 
-                      (item.stock != null && item.stock! < 0) ? Positioned(
-                        bottom: 10, left : 0,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor.withValues(alpha: 0.5),
-                            borderRadius: const BorderRadius.only(
-                              topRight: Radius.circular(Dimensions.radiusLarge),
-                              bottomRight: Radius.circular(Dimensions.radiusLarge),
-                            ),
-                          ),
-                          child: Text('out_of_stock'.tr, style: robotoRegular.copyWith(color: Theme.of(context).cardColor, fontSize: Dimensions.fontSizeSmall)),
+                      if (oos)
+                        const Positioned(
+                          top: 8,
+                          left: 8,
+                          right: 8,
+                          child: Center(child: OutOfStockBadge()),
                         ),
-                      ) : const SizedBox(),
 
                       isShop ? const SizedBox() : Positioned(
                         bottom: 10, right: 20,
@@ -224,6 +222,7 @@ class ItemCard extends StatelessWidget {
               },
             ),
           ),
+        ),
         ),
       ]),
     );

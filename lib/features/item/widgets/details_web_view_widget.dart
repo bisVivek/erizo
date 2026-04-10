@@ -16,6 +16,7 @@ import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/cart_snackbar.dart';
 import 'package:sixam_mart/common/widgets/confirmation_dialog.dart';
 import 'package:sixam_mart/common/widgets/custom_button.dart';
+import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/features/checkout/screens/checkout_screen.dart';
@@ -299,12 +300,15 @@ class DetailsWebViewWidget extends StatelessWidget {
 
                           GetBuilder<CartController>(
                             builder: (cartController) {
-                              return CustomButton(
+                              final bool oos = Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0;
+                              return Opacity(
+                                opacity: oos ? 0.55 : 1,
+                                child: CustomButton(
                                 width: 300,
                                 isLoading: cartController.isLoading,
-                                buttonText: (Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0) ? 'out_of_stock'.tr
+                                buttonText: oos ? 'out_of_stock'.tr
                                     : itemController.item!.availableDateStarts != null ? 'order_now'.tr : itemController.cartIndex != -1 ? 'update_in_cart'.tr : 'add_to_cart'.tr,
-                                onPressed: (!Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! || stock! > 0) ?  () async {
+                                onPressed: oos ? () => showCustomSnackBar('item_currently_out_of_stock'.tr) : () async {
                                   if(itemController.item!.availableDateStarts != null) {
                                     Get.toNamed(RouteHelper.getCheckoutRoute('campaign'), arguments: CheckoutScreen(
                                       storeId: null, fromCart: false, cartList: [cartModel],
@@ -342,7 +346,8 @@ class DetailsWebViewWidget extends StatelessWidget {
                                       });
                                     }
                                   }
-                                } : null,
+                                },
+                              ),
                               );
                             }
                           ),

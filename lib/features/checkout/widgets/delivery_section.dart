@@ -54,8 +54,7 @@ class DeliverySection extends StatelessWidget {
                     LatLng(double.parse(checkoutController.store!.latitude!), double.parse(checkoutController.store!.longitude!)),
                   );
                   checkoutController.streetNumberController.text = address.streetNumber ?? '';
-                  checkoutController.houseController.text = address.house ?? '';
-                  checkoutController.floorController.text = address.floor ?? '';
+                  checkoutController.pincodeController.text = address.house ?? '';
                 }
               },
               icon: const Icon(Icons.add, size: 20),
@@ -104,8 +103,7 @@ class DeliverySection extends StatelessWidget {
                           );
                           checkoutController.setAddressIndex(index);
                           checkoutController.streetNumberController.text = address[checkoutController.addressIndex!].streetNumber ?? '';
-                          checkoutController.houseController.text = address[checkoutController.addressIndex!].house ?? '';
-                          checkoutController.floorController.text = address[checkoutController.addressIndex!].floor ?? '';
+                          checkoutController.pincodeController.text = address[checkoutController.addressIndex!].house ?? '';
                           Navigator.pop(context);
                         },
                         child: Row(
@@ -166,8 +164,7 @@ class DeliverySection extends StatelessWidget {
                 checkoutController.setAddressIndex(index);
 
                 checkoutController.streetNumberController.text = address[checkoutController.addressIndex!].streetNumber ?? '';
-                checkoutController.houseController.text = address[checkoutController.addressIndex!].house ?? '';
-                checkoutController.floorController.text = address[checkoutController.addressIndex!].floor ?? '';
+                checkoutController.pincodeController.text = address[checkoutController.addressIndex!].house ?? '';
 
               },
               dropdownButtonStyle: DropdownButtonStyle(
@@ -192,54 +189,26 @@ class DeliverySection extends StatelessWidget {
           ),
           const SizedBox(height: Dimensions.paddingSizeLarge),
 
-          !isDesktop ? CustomTextField(
-            labelText: 'street_number'.tr,
-            titleText: 'write_street_number'.tr,
-            inputType: TextInputType.streetAddress,
+          CustomTextField(
+            labelText: 'full_address'.tr,
+            titleText: 'write_full_address'.tr,
+            inputType: TextInputType.multiline,
+            minLines: 3,
+            maxLines: 5,
+            inputAction: TextInputAction.newline,
             focusNode: checkoutController.streetNode,
-            nextFocus: checkoutController.houseNode,
             controller: checkoutController.streetNumberController,
-          ) : const SizedBox(),
-          SizedBox(height: !isDesktop ? Dimensions.paddingSizeLarge : 0),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeLarge),
 
-          Row(
-              children: [
-                isDesktop ? Expanded(
-                  child: CustomTextField(
-                    titleText: 'write_street_number'.tr,
-                    labelText: 'street_number'.tr,
-                    inputType: TextInputType.streetAddress,
-                    focusNode: checkoutController.streetNode,
-                    nextFocus: checkoutController.houseNode,
-                    controller: checkoutController.streetNumberController,
-                  ),
-                ) : const SizedBox(),
-                SizedBox(width: isDesktop ? Dimensions.paddingSizeSmall : 0),
-
-                Expanded(
-                  child: CustomTextField(
-                    titleText: 'write_house_number'.tr,
-                    labelText: 'house'.tr,
-                    inputType: TextInputType.text,
-                    focusNode: checkoutController.houseNode,
-                    nextFocus: checkoutController.floorNode,
-                    controller: checkoutController.houseController,
-                  ),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                Expanded(
-                  child: CustomTextField(
-                    titleText: 'write_floor_number'.tr,
-                    labelText: 'floor'.tr,
-                    inputType: TextInputType.text,
-                    focusNode: checkoutController.floorNode,
-                    inputAction: TextInputAction.done,
-                    controller: checkoutController.floorController,
-                  ),
-                ),
-                //const SizedBox(height: Dimensions.paddingSizeLarge),
-              ]
+          CustomTextField(
+            labelText: 'pincode'.tr,
+            titleText: 'enter_pincode'.tr,
+            inputType: TextInputType.number,
+            isNumber: true,
+            focusNode: checkoutController.pincodeNode,
+            inputAction: TextInputAction.done,
+            controller: checkoutController.pincodeController,
           ),
           const SizedBox(height: Dimensions.paddingSizeLarge),
         ]),

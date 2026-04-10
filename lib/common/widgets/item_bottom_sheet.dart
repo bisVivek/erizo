@@ -461,15 +461,18 @@ class _ItemBottomSheetState extends State<ItemBottomSheet> {
 
                           Expanded(child: GetBuilder<CartController>(
                             builder: (cartController) {
-                              return CustomButton(
+                              final bool oos = Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0;
+                              return Opacity(
+                                opacity: oos ? 0.55 : 1,
+                                child: CustomButton(
                                 width: ResponsiveHelper.isDesktop(context) ? MediaQuery.of(context).size.width / 2.0 : null,
                                 /*buttonText: isCampaign ? 'order_now'.tr : isExistInCart ? 'already_added_in_cart'.tr : fromCart
                                           ? 'update_in_cart'.tr : 'add_to_cart'.tr,*/
                                 isLoading: cartController.isLoading,
-                                buttonText: (Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0)
+                                buttonText: oos
                                     ? 'out_of_stock'.tr : widget.isCampaign ? 'order_now'.tr
                                     : (widget.cart != null || itemController.cartIndex != -1) ? 'update_in_cart'.tr : 'add_to_cart'.tr,
-                                onPressed: (Get.find<SplashController>().configModel!.moduleConfig!.module!.stock! && stock! <= 0) ? null : () async {
+                                onPressed: oos ? () => showCustomSnackBar('item_currently_out_of_stock'.tr) : () async {
                                   String? invalid;
                                   if(_newVariation) {
                                     for(int index=0; index<widget.item!.foodVariations!.length; index++) {
@@ -567,6 +570,7 @@ class _ItemBottomSheetState extends State<ItemBottomSheet> {
                                     }
                                   }
                                 },
+                              ),
                               );
                             }
                           )),

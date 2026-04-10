@@ -5,6 +5,8 @@ import 'package:sixam_mart/common/widgets/hover/text_hover.dart';
 import 'package:sixam_mart/features/item/controllers/item_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/item/domain/models/item_model.dart';
+import 'package:sixam_mart/common/widgets/out_of_stock_badge.dart';
+import 'package:sixam_mart/helper/item_stock_helper.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
@@ -40,10 +42,13 @@ class MedicineItemCard extends StatelessWidget {
             discountType!,
           )
         : '';
+    final bool oos = itemIsOutOfStock(item);
 
     return OnHover(
       isItem: true,
-      child: Container(
+      child: Opacity(
+        opacity: oos ? 0.55 : 1,
+        child: Container(
         width: ResponsiveHelper.isDesktop(context) ? 230 : isShop ? 200 : 180,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
@@ -83,6 +88,14 @@ class MedicineItemCard extends StatelessWidget {
                     ),
 
                     OrganicTag(item: item, placeInImage: false),
+
+                    if (oos)
+                      const Positioned(
+                        top: 8,
+                        left: 8,
+                        right: 8,
+                        child: Center(child: OutOfStockBadge()),
+                      ),
 
                     isShop ? const SizedBox() : Positioned(
                       bottom: 10, right: 10,
@@ -182,6 +195,7 @@ class MedicineItemCard extends StatelessWidget {
               );
             }
           ),
+        ),
         ),
       ),
     );
