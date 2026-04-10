@@ -116,66 +116,85 @@ class ItemPriceDiscountBlock extends StatelessWidget {
       Theme.of(context).primaryColor,
     );
 
-    return Column(
-      crossAxisAlignment: crossAxisAlignment,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        DiscountPricePill(
-          discountedPriceText: discountedPriceText,
-          discountLabel: discountLabel,
-          isDiscounted: true,
-          priceFontSize: s.pillPriceFontSize,
-          discountFontSize: s.pillDiscountFontSize,
-          segmentPadding: s.segmentPadding,
-          borderRadius: s.pillRadius,
-        ),
-        if (mrpStrikethroughText != null && mrpStrikethroughText!.isNotEmpty) ...[
-          SizedBox(height: s.afterPillGap),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${'mrp'.tr.toUpperCase()}:',
-                style: robotoBold.copyWith(
-                  fontSize: s.mrpLabelFontSize,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                ),
-                textDirection: TextDirection.ltr,
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  mrpStrikethroughText!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: robotoBold.copyWith(
-                    fontSize: s.mrpPriceFontSize,
-                    color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.72) ??
-                        Theme.of(context).disabledColor,
-                    decoration: TextDecoration.lineThrough,
-                    decorationThickness: 2,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isHeightConstrained = constraints.maxHeight.isFinite;
+        final bool tightCompact = density == ItemPriceDiscountDensity.compact
+            && isHeightConstrained
+            && constraints.maxHeight <= 48;
+        final bool veryTightCompact = density == ItemPriceDiscountDensity.compact
+            && isHeightConstrained
+            && constraints.maxHeight <= 34;
+
+        final bool showMrp = !veryTightCompact
+            && mrpStrikethroughText != null
+            && mrpStrikethroughText!.isNotEmpty;
+        final bool showYouSave = !tightCompact
+            && youSaveFullText != null
+            && youSaveFullText!.isNotEmpty;
+
+        return Column(
+          crossAxisAlignment: crossAxisAlignment,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DiscountPricePill(
+              discountedPriceText: discountedPriceText,
+              discountLabel: discountLabel,
+              isDiscounted: true,
+              priceFontSize: s.pillPriceFontSize,
+              discountFontSize: s.pillDiscountFontSize,
+              segmentPadding: s.segmentPadding,
+              borderRadius: s.pillRadius,
+            ),
+            if (showMrp) ...[
+              SizedBox(height: s.afterPillGap),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${'mrp'.tr.toUpperCase()}:',
+                    style: robotoBold.copyWith(
+                      fontSize: s.mrpLabelFontSize,
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
+                    textDirection: TextDirection.ltr,
                   ),
-                  textDirection: TextDirection.ltr,
-                ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      mrpStrikethroughText!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: robotoBold.copyWith(
+                        fontSize: s.mrpPriceFontSize,
+                        color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.72) ??
+                            Theme.of(context).disabledColor,
+                        decoration: TextDecoration.lineThrough,
+                        decorationThickness: 2,
+                      ),
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ),
+                ],
               ),
             ],
-          ),
-        ],
-        if (youSaveFullText != null && youSaveFullText!.isNotEmpty) ...[
-          SizedBox(height: s.afterMrpGap),
-          Text(
-            youSaveFullText!,
-            style: robotoBold.copyWith(
-              fontSize: s.saveFontSize,
-              color: saveColor,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textDirection: TextDirection.ltr,
-            textAlign: youSaveTextAlign,
-          ),
-        ],
-      ],
+            if (showYouSave) ...[
+              SizedBox(height: s.afterMrpGap),
+              Text(
+                youSaveFullText!,
+                style: robotoBold.copyWith(
+                  fontSize: s.saveFontSize,
+                  color: saveColor,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.ltr,
+                textAlign: youSaveTextAlign,
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

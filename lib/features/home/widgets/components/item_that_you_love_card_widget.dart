@@ -148,7 +148,7 @@ class ItemThatYouLoveCard extends StatelessWidget {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           mainAxisAlignment: MainAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
+                          mainAxisSize: MainAxisSize.max,
                           children: [
                             Text(
                               item.name ?? '',
@@ -183,8 +183,13 @@ class ItemThatYouLoveCard extends StatelessWidget {
                               ) : const SizedBox(),
                             ],
 
-                            const SizedBox(height: 4),
-                            priceRow(),
+                            const SizedBox(height: 2),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: priceRow(),
+                              ),
+                            ),
                           ],
                         );
                       },
