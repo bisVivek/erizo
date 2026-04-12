@@ -92,6 +92,7 @@
   "already_added_in_cart": "ইতিমধ্যে কার্টে যোগ করা হয়েছে",
   "out_of_stock": "স্টক শেষ",
   "item_currently_out_of_stock": "এই পণ্যটি বর্তমানে স্টকে নেই",
+  "all_we_have_in_stock": "দুঃখিত, এই মুহূর্তে আমাদের কাছে স্টকে এটুকুই আছে",
   "my_cart": "আমার কার্ট",
   "removed_from_cart": "কার্ট থেকে সরানো হয়েছে",
   "enter_promo_code": "প্রচার কোড লিখুন",

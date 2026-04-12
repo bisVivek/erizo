@@ -217,18 +217,17 @@ class ItemService implements ItemServiceInterface {
   Future<int> setQuantity(bool isIncrement, bool moduleStock, int? stock, int qty, int? quantityLimit, {bool getxSnackBar = false}) async{
     int quantity = qty;
     if (isIncrement) {
-      if(moduleStock && quantity >= stock!) {
-        showCustomSnackBar('item_currently_out_of_stock'.tr);
-      }else {
-        if(quantityLimit != null ){
-          if(quantity >= quantityLimit && quantityLimit != 0) {
-            showCustomSnackBar('${'maximum_quantity_limit'.tr} $quantityLimit', getXSnackBar: getxSnackBar);
-          } else {
-            quantity = quantity + 1;
-          }
-        }else {
+      final bool atStockCap = moduleStock && quantity >= stock!;
+      if (atStockCap) {
+        showAllWeHaveInStockBanner(getXSnackBar: getxSnackBar);
+      } else if(quantityLimit != null ){
+        if(quantity >= quantityLimit && quantityLimit != 0) {
+          showCustomSnackBar('${'maximum_quantity_limit'.tr} $quantityLimit', isError: false, isWarning: true, getXSnackBar: getxSnackBar);
+        } else {
           quantity = quantity + 1;
         }
+      }else {
+        quantity = quantity + 1;
       }
     } else {
       quantity = quantity - 1;

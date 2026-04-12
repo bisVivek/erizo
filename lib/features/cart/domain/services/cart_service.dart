@@ -183,11 +183,12 @@ class CartService implements CartServiceInterface {
   Future<int> decideItemQuantity(bool isIncrement, List<CartModel> cartList, int cartIndex, int? stock, int ? quantityLimit, bool moduleStock) async{
     int quantity = cartList[cartIndex].quantity!;
     if (isIncrement) {
-      if(moduleStock && cartList[cartIndex].quantity! >= stock!) {
-        showCustomSnackBar('item_currently_out_of_stock'.tr);
-      }else if(quantityLimit != null){
+      final bool atStockCap = moduleStock && cartList[cartIndex].quantity! >= stock!;
+      if (atStockCap) {
+        showAllWeHaveInStockBanner();
+      } else if(quantityLimit != null){
         if(quantity >= quantityLimit && quantityLimit != 0) {
-          showCustomSnackBar('${'maximum_quantity_limit'.tr} $quantityLimit');
+          showCustomSnackBar('${'maximum_quantity_limit'.tr} $quantityLimit', isError: false, isWarning: true);
         } else {
           quantity = quantity + 1;
         }

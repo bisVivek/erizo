@@ -29,7 +29,14 @@ class CartCountView extends StatelessWidget {
             color: Theme.of(context).primaryColor,
             borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
           ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          child: Builder(builder: (context) {
+            final int lineQty = cartController.cartList[cartIndex].quantity!;
+            final int? lineStock = cartController.cartList[cartIndex].stock;
+            final int? qLim = cartController.cartList[cartIndex].quantityLimit;
+            final bool atMaxStock = moduleStock && (lineStock ?? 0) <= lineQty;
+            final bool atMaxLimit = qLim != null && qLim != 0 && lineQty >= qLim;
+            final Color primary = Theme.of(context).primaryColor;
+            return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             InkWell(
               onTap: cartController.isLoading ? null : () {
                 Get.find<ItemController>().markCartActionTap();
@@ -44,11 +51,11 @@ class CartCountView extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Theme.of(context).cardColor,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Theme.of(context).primaryColor),
+                  border: Border.all(color: primary),
                 ),
                 padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
                 child: Icon(
-                  Icons.remove, size: 16, color: Theme.of(context).primaryColor,
+                  Icons.remove, size: 16, color: primary,
                 ),
               ),
             ),
@@ -65,28 +72,34 @@ class CartCountView extends StatelessWidget {
             InkWell(
               onTap: cartController.isLoading ? null : () {
                 Get.find<ItemController>().markCartActionTap();
-                final int qty = cartController.cartList[cartIndex].quantity!;
-                final int? lineStock = cartController.cartList[cartIndex].stock;
-                if (moduleStock && (lineStock ?? 0) <= qty) {
-                  showCustomSnackBar('item_currently_out_of_stock'.tr);
+                if (atMaxStock) {
+                  showAllWeHaveInStockBanner();
+                  return;
+                }
+                if (atMaxLimit) {
+                  showCustomSnackBar('${'maximum_quantity_limit'.tr} $qLim', isError: false, isWarning: true);
                   return;
                 }
                 cartController.setDirectlyAddToCartIndex(index);
                 cartController.setQuantity(true, cartIndex, cartController.cartList[cartIndex].stock, cartController.cartList[cartIndex].quantityLimit);
               },
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Theme.of(context).primaryColor),
-                ),
-                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                child: Icon(
-                  Icons.add, size: 16, color: Theme.of(context).primaryColor,
+              child: Opacity(
+                opacity: cartController.isLoading ? 0.45 : 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: primary),
+                  ),
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                  child: Icon(
+                    Icons.add, size: 16, color: primary,
+                  ),
                 ),
               ),
             ),
-          ]),
+          ]);
+          }),
         ),
       ) : InkWell(
         onTap: listOutOfStock

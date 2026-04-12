@@ -10,6 +10,20 @@ import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/common/widgets/custom_text_field.dart';
 
+Future<void> _openGuestDeliveryAddressEditor(CheckoutController checkoutController) async {
+  final String? previousGuestAddress = checkoutController.guestAddress?.address;
+  final address = await Get.toNamed(RouteHelper.getEditAddressRoute(checkoutController.guestAddress, fromGuest: true));
+  if (address != null) {
+    checkoutController.setGuestAddress(address);
+    if (previousGuestAddress != address.deliveryAddress) {
+      checkoutController.getDistanceInKM(
+        LatLng(double.parse(address.latitude), double.parse(address.longitude)),
+        LatLng(double.parse(checkoutController.store!.latitude!), double.parse(checkoutController.store!.longitude!)),
+      );
+    }
+  }
+}
+
 class GuestDeliveryAddress extends StatelessWidget {
   final CheckoutController checkoutController;
   final TextEditingController guestNameTextEditingController;
@@ -40,20 +54,7 @@ class GuestDeliveryAddress extends StatelessWidget {
           const Spacer(),
 
           takeAway ? const SizedBox() : InkWell(
-            onTap: () async {
-              String? previousGuestAddress = checkoutController.guestAddress?.address;
-              var address = await Get.toNamed(RouteHelper.getEditAddressRoute(checkoutController.guestAddress, fromGuest: true));
-
-              if(address != null) {
-                checkoutController.setGuestAddress(address);
-                if(previousGuestAddress != address.deliveryAddress) {
-                  checkoutController.getDistanceInKM(
-                    LatLng(double.parse(address.latitude), double.parse(address.longitude)),
-                    LatLng(double.parse(checkoutController.store!.latitude!), double.parse(checkoutController.store!.longitude!)),
-                  );
-                }
-              }
-            },
+            onTap: () => _openGuestDeliveryAddressEditor(checkoutController),
             child: Image.asset(Images.editDelivery, height: 20, width: 20, color: Theme.of(context).primaryColor),
           ),
         ]),
@@ -102,7 +103,7 @@ class GuestDeliveryAddress extends StatelessWidget {
           const SizedBox(height: Dimensions.paddingSizeLarge),
 
         ]) : checkoutController.guestAddress == null ? InkWell(
-          onTap: (){},
+          onTap: () => _openGuestDeliveryAddressEditor(checkoutController),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
             child: Column(children: [
@@ -139,14 +140,17 @@ class GuestDeliveryAddress extends StatelessWidget {
           addressInfo('phone'.tr, checkoutController.guestAddress!.contactPersonNumber!),
           addressInfo('email'.tr, checkoutController.guestAddress!.email!),
 
-          Row(mainAxisSize: MainAxisSize.min, spacing: Dimensions.paddingSizeLarge, children: [
-            if(checkoutController.guestAddress!.streetNumber != null && checkoutController.guestAddress!.streetNumber!.isNotEmpty)
-              Flexible(child: addressInfo('street'.tr, checkoutController.guestAddress!.streetNumber!)),
-            if(checkoutController.guestAddress!.house != null && checkoutController.guestAddress!.house!.isNotEmpty)
-              Flexible(child: addressInfo('house'.tr, checkoutController.guestAddress!.house!)),
-            if(checkoutController.guestAddress!.floor != null && checkoutController.guestAddress!.floor!.isNotEmpty)
-              Flexible(child: addressInfo('floor'.tr, checkoutController.guestAddress!.floor!)),
-          ]),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if(checkoutController.guestAddress!.streetNumber != null && checkoutController.guestAddress!.streetNumber!.isNotEmpty)
+                addressInfo('full_address'.tr, checkoutController.guestAddress!.streetNumber!),
+              if(checkoutController.guestAddress!.house != null && checkoutController.guestAddress!.house!.isNotEmpty)
+                addressInfo('pincode'.tr, checkoutController.guestAddress!.house!),
+              if(checkoutController.guestAddress!.floor != null && checkoutController.guestAddress!.floor!.isNotEmpty)
+                addressInfo('floor'.tr, checkoutController.guestAddress!.floor!),
+            ],
+          ),
 
         ]),
 

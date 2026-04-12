@@ -9,6 +9,34 @@ import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:sixam_mart/features/checkout/widgets/payment_method_bottom_sheet.dart';
 
+void _openPaymentMethodSelector(
+  BuildContext context, {
+  required int? storeId,
+  required double totalPrice,
+  required bool isCashOnDeliveryActive,
+  required bool isDigitalPaymentActive,
+  required bool isWalletActive,
+  required bool isOfflinePaymentActive,
+}) {
+  final sheet = PaymentMethodBottomSheet(
+    isCashOnDeliveryActive: isCashOnDeliveryActive,
+    isDigitalPaymentActive: isDigitalPaymentActive,
+    isWalletActive: isWalletActive,
+    storeId: storeId,
+    totalPrice: totalPrice,
+    isOfflinePaymentActive: isOfflinePaymentActive,
+  );
+  if (ResponsiveHelper.isDesktop(context)) {
+    Get.dialog(Dialog(backgroundColor: Colors.transparent, child: sheet));
+  } else {
+    Get.bottomSheet(
+      sheet,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+    );
+  }
+}
+
 class PaymentSection extends StatelessWidget {
   final int? storeId;
   final bool isCashOnDeliveryActive;
@@ -29,16 +57,15 @@ class PaymentSection extends StatelessWidget {
 
 
         storeId == null && !ResponsiveHelper.isDesktop(context) ? InkWell(
-          onTap: (){
-            Get.bottomSheet(
-              PaymentMethodBottomSheet(
-                isCashOnDeliveryActive: isCashOnDeliveryActive, isDigitalPaymentActive: isDigitalPaymentActive,
-                isWalletActive: isWalletActive, storeId: storeId, totalPrice: total, isOfflinePaymentActive: isOfflinePaymentActive,
-              ),
-              backgroundColor: Colors.transparent, isScrollControlled: true,
-            );
-
-          },
+          onTap: () => _openPaymentMethodSelector(
+            context,
+            storeId: storeId,
+            totalPrice: total,
+            isCashOnDeliveryActive: isCashOnDeliveryActive,
+            isDigitalPaymentActive: isDigitalPaymentActive,
+            isWalletActive: isWalletActive,
+            isOfflinePaymentActive: isOfflinePaymentActive,
+          ),
           child: Image.asset(Images.paymentSelect, height: 24, width: 24),
         ) : const SizedBox(),
       ]),
@@ -69,14 +96,15 @@ class PaymentSection extends StatelessWidget {
           )
 
         ]) : const SizedBox() : InkWell(
-          onTap: () {
-            if(ResponsiveHelper.isDesktop(context) && checkoutController.paymentMethodIndex == -1){
-              Get.dialog(Dialog(backgroundColor: Colors.transparent, child: PaymentMethodBottomSheet(
-                isCashOnDeliveryActive: isCashOnDeliveryActive, isDigitalPaymentActive: isDigitalPaymentActive,
-                isWalletActive: isWalletActive, storeId: storeId, totalPrice: total, isOfflinePaymentActive: isOfflinePaymentActive,
-              )));
-            }
-          },
+          onTap: () => _openPaymentMethodSelector(
+            context,
+            storeId: storeId,
+            totalPrice: total,
+            isCashOnDeliveryActive: isCashOnDeliveryActive,
+            isDigitalPaymentActive: isDigitalPaymentActive,
+            isWalletActive: isWalletActive,
+            isOfflinePaymentActive: isOfflinePaymentActive,
+          ),
           child: Row(children: [
             checkoutController.paymentMethodIndex != -1 ? Image.asset(
               checkoutController.paymentMethodIndex == 0 ? Images.cash
@@ -129,12 +157,15 @@ class PaymentSection extends StatelessWidget {
             SizedBox(width: ResponsiveHelper.isDesktop(context) ? Dimensions.paddingSizeSmall : 0),
 
             storeId == null && ResponsiveHelper.isDesktop(context) ? InkWell(
-              onTap: (){
-                Get.dialog(Dialog(backgroundColor: Colors.transparent, child: PaymentMethodBottomSheet(
-                  isCashOnDeliveryActive: isCashOnDeliveryActive, isDigitalPaymentActive: isDigitalPaymentActive,
-                  isWalletActive: isWalletActive, storeId: storeId, totalPrice: total, isOfflinePaymentActive: isOfflinePaymentActive,
-                )));
-              },
+              onTap: () => _openPaymentMethodSelector(
+                context,
+                storeId: storeId,
+                totalPrice: total,
+                isCashOnDeliveryActive: isCashOnDeliveryActive,
+                isDigitalPaymentActive: isDigitalPaymentActive,
+                isWalletActive: isWalletActive,
+                isOfflinePaymentActive: isOfflinePaymentActive,
+              ),
               child: Image.asset(Images.paymentSelect, height: 24, width: 24),
             ) : const SizedBox(),
           ]),

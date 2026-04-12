@@ -59,7 +59,6 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   final FocusNode _numberNode = FocusNode();
   final FocusNode _streetNode = FocusNode();
   final FocusNode _houseNode = FocusNode();
-  final FocusNode _floorNode = FocusNode();
   final FocusNode _emailFocus = FocusNode();
   CameraPosition? _cameraPosition;
   late LatLng _initialPosition;
@@ -406,44 +405,29 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
 
                                         CustomTextField(
                                           showTitle: true,
-                                          hintText: 'Area/Locality',
-                                          titleText: 'Area/Locality (${'optional'.tr})',
+                                          hintText: 'full_address'.tr,
+                                          titleText: 'write_full_address'.tr,
                                           showLabelText: false,
-                                          inputType: TextInputType.streetAddress,
+                                          inputType: TextInputType.multiline,
+                                          minLines: 2,
+                                          maxLines: 5,
                                           focusNode: _streetNode,
                                           nextFocus: _houseNode,
                                           controller: _streetNumberController,
                                         ),
                                         const SizedBox(height: Dimensions.paddingSizeLarge),
 
-                                        Row(children: [
-                                          Expanded(
-                                            child: CustomTextField(
-                                              showTitle: true,
-                                              hintText: 'house_name'.tr,
-                                              titleText: '${'house'.tr} (${'optional'.tr})',
-                                              showLabelText: false,
-                                              inputType: TextInputType.text,
-                                              focusNode: _houseNode,
-                                              nextFocus: _floorNode,
-                                              controller: _houseController,
-                                            ),
-                                          ),
-                                          const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                          Expanded(
-                                            child: CustomTextField(
-                                              hintText: 'floor_number'.tr,
-                                              showLabelText: false,
-                                              showTitle: true,
-                                              titleText: "${'floor'.tr} (${'optional'.tr})",
-                                              inputType: TextInputType.text,
-                                              focusNode: _floorNode,
-                                              inputAction: TextInputAction.done,
-                                              controller: _floorController,
-                                            ),
-                                          ),
-                                        ]),
+                                        CustomTextField(
+                                          showTitle: true,
+                                          hintText: 'pincode'.tr,
+                                          titleText: 'enter_pincode'.tr,
+                                          showLabelText: false,
+                                          inputType: TextInputType.number,
+                                          isNumber: true,
+                                          focusNode: _houseNode,
+                                          inputAction: TextInputAction.done,
+                                          controller: _houseController,
+                                        ),
                                         const SizedBox(height: Dimensions.paddingSizeLarge),
 
                                         button(locationController),
@@ -686,39 +670,26 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                   SizedBox(height: widget.forGuest ? Dimensions.paddingSizeExtremeLarge : 0),
 
                   CustomTextField(
-                    labelText: 'Area/Locality (${'optional'.tr})',
-                    titleText: 'Write area/locality',
-                    inputType: TextInputType.streetAddress,
+                    labelText: 'full_address'.tr,
+                    titleText: 'write_full_address'.tr,
+                    inputType: TextInputType.multiline,
+                    minLines: 2,
+                    maxLines: 5,
                     focusNode: _streetNode,
                     nextFocus: _houseNode,
                     controller: _streetNumberController,
                   ),
                   const SizedBox(height: Dimensions.paddingSizeExtremeLarge),
 
-                  Row(children: [
-                    Expanded(
-                      child: CustomTextField(
-                        labelText: '${'house'.tr} (${'optional'.tr})',
-                        titleText: 'write_house_number'.tr,
-                        inputType: TextInputType.text,
-                        focusNode: _houseNode,
-                        nextFocus: _floorNode,
-                        controller: _houseController,
-                      ),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeExtremeLarge),
-
-                    Expanded(
-                      child: CustomTextField(
-                        labelText: "${'floor'.tr} (${'optional'.tr})",
-                        titleText: 'write_floor_number'.tr,
-                        inputType: TextInputType.text,
-                        focusNode: _floorNode,
-                        inputAction: TextInputAction.done,
-                        controller: _floorController,
-                      ),
-                    ),
-                  ]),
+                  CustomTextField(
+                    labelText: 'pincode'.tr,
+                    titleText: 'enter_pincode'.tr,
+                    inputType: TextInputType.number,
+                    isNumber: true,
+                    focusNode: _houseNode,
+                    inputAction: TextInputAction.done,
+                    controller: _houseController,
+                  ),
 
                   const SizedBox(height: Dimensions.paddingSizeLarge),
 
