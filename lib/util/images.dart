@@ -258,7 +258,7 @@ class Images {
   static const String taxiCopyIcon = 'assets/image/copy_icon.png';
   static const String taxiStarIcon = 'assets/image/star.png';
   static const String taxiSeatIcon = 'assets/image/seat.png';
-  static const String taxiACIcon = 'assets/image/ac.png';
+  static const String taxiACIcon = 'assets/image/taxi_ac_icon.png';
   static const String taxiAutomaticIcon = 'assets/image/auto.png';
   static const String taxiLiterIcon = 'assets/image/liter.png';
   static const String taxiPetrolIcon = 'assets/image/petrol_icon.png';

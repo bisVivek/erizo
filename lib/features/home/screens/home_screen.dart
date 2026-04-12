@@ -699,7 +699,7 @@ Color _moduleAccentColor(SplashController splashController) {
     case AppConstants.ecommerce:
       return const Color(0xFF5AB9FF); // light sky blue
     case AppConstants.grocery:
-      return const Color(0xFF69D38D); // light green
+      return const Color(0xFF6BC9DC); // light accent (pairs with #2596be)
     case AppConstants.pharmacy:
       return const Color(0xFF8EC5FF); // calm blue
     case AppConstants.parcel:

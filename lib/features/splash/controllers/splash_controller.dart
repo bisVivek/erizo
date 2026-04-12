@@ -247,7 +247,7 @@ class SplashController extends GetxController implements GetxService {
       case AppConstants.ecommerce:
         return const Color(0xFF4DA8FF);
       case AppConstants.grocery:
-        return const Color(0xFF4DBA72);
+        return AppConstants.defaultLightPrimary;
       case AppConstants.pharmacy:
         return const Color(0xFF47B9D1);
       case AppConstants.parcel:
@@ -255,7 +255,7 @@ class SplashController extends GetxController implements GetxService {
       case AppConstants.taxi:
         return const Color(0xFF8D6AE0);
       default:
-        return const Color(0xFF039D55);
+        return AppConstants.defaultLightPrimary;
     }
   }
 

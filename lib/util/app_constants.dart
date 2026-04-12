@@ -1,9 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/models/choose_us_model.dart';
 import 'package:sixam_mart/features/language/domain/models/language_model.dart';
 import 'package:sixam_mart/util/images.dart';
 
 class AppConstants {
+  /// Light theme primary brand color (#2596be).
+  static const Color defaultLightPrimary = Color(0xFF2596BE);
+
   static const String appName = 'ERIZO';
   static const double appVersion = 3.2; ///Flutter sdk 3.32.5
 
