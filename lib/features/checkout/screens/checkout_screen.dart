@@ -86,7 +86,11 @@ class CheckoutScreenState extends State<CheckoutScreen> {
   void initState() {
     super.initState();
 
-    initCall();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if(mounted) {
+        initCall();
+      }
+    });
   }
 
   Future<void> initCall() async {
@@ -218,8 +222,14 @@ class CheckoutScreenState extends State<CheckoutScreen> {
             couponDiscount: couponDiscount, cartList: _cartList, referralDiscount: referralDiscount,
           );
 
-          Future.delayed(const Duration(milliseconds: 50), () {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if(!mounted) {
+              return;
+            }
             if(checkoutController.isFirstTime || (couponController.discount! > 0 && !checkoutController.isFirstTime && !_calledOrderTax)){
+              if(widget.storeId == null && (_cartList == null || _cartList!.isEmpty)) {
+                return;
+              }
               if(couponController.discount! > 0){
                 _calledOrderTax = true;
               }
@@ -266,7 +276,7 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                       : checkoutController.paymentMethodIndex == 2 ? 'digital_payment' : 'offline_payment',
                   couponCode: (Get.find<CouponController>().discount! > 0 || (Get.find<CouponController>().coupon != null
                       && Get.find<CouponController>().freeDelivery)) ? Get.find<CouponController>().coupon!.code : null,
-                  storeId: (widget.storeId == null) ? _cartList![0]!.item!.storeId : widget.storeId,
+                  storeId: (widget.storeId == null) ? _cartList!.first!.item!.storeId : widget.storeId,
                   discountAmount: discount, receiverDetails: null, parcelCategoryId: null,
                   chargePayer: null, dmTips: (checkoutController.orderType == 'take_away' || checkoutController.tipController.text == 'not_now') ? '' : checkoutController.tipController.text.trim(),
                   cutlery: Get.find<CartController>().addCutlery ? 1 : 0,
@@ -548,6 +558,11 @@ class CheckoutScreenState extends State<CheckoutScreen> {
             showCustomSnackBar('please_accept_privacy_policy_trams_conditions_refund_policy_first'.tr);
           }
           else {
+
+            if(!isGuestLogIn && (checkoutController.addressIndex == null || checkoutController.addressIndex! >= address.length)) {
+              showCustomSnackBar('please_setup_your_delivery_address_first'.tr);
+              return;
+            }
 
             AddressModel? finalAddress = isGuestLogIn ? checkoutController.guestAddress : address[checkoutController.addressIndex!];
 

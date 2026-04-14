@@ -17,7 +17,12 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
     int mostDmTipAmount = 0;
     Response response = await apiClient.getData(AppConstants.mostTipsUri);
     if (response.statusCode == 200) {
-      mostDmTipAmount = response.body['most_tips_amount'];
+      final dynamic tipsAmount = response.body?['most_tips_amount'];
+      if(tipsAmount is int) {
+        mostDmTipAmount = tipsAmount;
+      } else if(tipsAmount is String) {
+        mostDmTipAmount = int.tryParse(tipsAmount) ?? 0;
+      }
     }
     return mostDmTipAmount;
   }
@@ -100,7 +105,13 @@ class CheckoutRepository implements CheckoutRepositoryInterface {
     Response response = await apiClient.getData(AppConstants.offlineMethodListUri);
     if (response.statusCode == 200) {
       offlineMethodList = [];
-      response.body.forEach((method) => offlineMethodList!.add(OfflineMethodModel.fromJson(method)));
+      if(response.body is List) {
+        for (final dynamic method in (response.body as List)) {
+          if(method is Map<String, dynamic>) {
+            offlineMethodList.add(OfflineMethodModel.fromJson(method));
+          }
+        }
+      }
     }
     return offlineMethodList;
   }

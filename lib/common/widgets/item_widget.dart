@@ -198,8 +198,10 @@ class ItemWidget extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 isStore ? store!.name! : item!.name!,
-                                style: robotoBold.copyWith(fontSize: desktop ? Dimensions.fontSizeLarge : Dimensions.fontSizeDefault + 2),
-                                maxLines: 1, overflow: TextOverflow.ellipsis,
+                                style: robotoBold.copyWith(fontSize: desktop ? Dimensions.fontSizeLarge - 1 : Dimensions.fontSizeDefault - 1),
+                                maxLines: 2,
+                                softWrap: true,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: Dimensions.paddingSizeExtraSmall),
@@ -301,6 +303,7 @@ class ItemWidget extends StatelessWidget {
                             ),
                             discountLabel: discountLabel,
                             hasDiscount: discount != null && discountType != null && discount! > 0,
+                            density: desktop ? ItemPriceDiscountDensity.standard : ItemPriceDiscountDensity.compact,
                             mrpStrikethroughText: (discount != null && discount! > 0)
                                 ? PriceConverter.convertPrice(item!.price)
                                 : null,
