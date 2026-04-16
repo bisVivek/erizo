@@ -7,9 +7,47 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:806333927569:android:c87277fcf9a93854fb6f30",
+        "android_client_info": {
+          "package_name": "com.erizo.delivery"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1iXb0MYX0dcSkWJEfIc2NJuURilb-jPE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:806333927569:android:2aab75b576d4d43ffb6f30",
         "android_client_info": {
           "package_name": "com.erizo.user"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1iXb0MYX0dcSkWJEfIc2NJuURilb-jPE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:806333927569:android:9a62bd44757e155bfb6f30",
+        "android_client_info": {
+          "package_name": "com.erizo.vendor"
         }
       },
       "oauth_client": [],
