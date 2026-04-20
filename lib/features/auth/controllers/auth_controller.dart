@@ -27,6 +27,8 @@ class AuthController extends GetxController implements GetxService {
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  bool _isFirebaseVerifying = false;
+  bool get isFirebaseVerifying => _isFirebaseVerifying;
 
   bool _guestLoading = false;
   bool get guestLoading => _guestLoading;
@@ -242,62 +244,76 @@ class AuthController extends GetxController implements GetxService {
   }
 
   Future<void> firebaseVerifyPhoneNumber(String phoneNumber, String? token, String loginType, {bool fromSignUp = true, bool canRoute = true, UpdateUserModel? updateUserModel})async {
+    if(_isFirebaseVerifying) {
+      return;
+    }
+    _isFirebaseVerifying = true;
     _isLoading = true;
     update();
 
-    await FirebaseAuth.instance.verifyPhoneNumber(
-      phoneNumber: phoneNumber,
-      verificationCompleted: (PhoneAuthCredential credential) {},
-      verificationFailed: (FirebaseAuthException e) {
-        _isLoading = false;
-        update();
+    try {
+      await FirebaseAuth.instance.verifyPhoneNumber(
+        phoneNumber: phoneNumber,
+        verificationCompleted: (PhoneAuthCredential credential) {},
+        verificationFailed: (FirebaseAuthException e) {
+          _isLoading = false;
+          _isFirebaseVerifying = false;
+          update();
 
-        if(Get.isDialogOpen!) {
-          Get.back();
-        }
-
-        if(e.code == 'invalid-phone-number') {
-          showCustomSnackBar('please_submit_a_valid_phone_number'.tr);
-        }else{
-          showCustomSnackBar(e.message?.replaceAll('_', ' '));
-        }
-
-      },
-      codeSent: (String vId, int? resendToken) {
-
-        if(Get.isDialogOpen!) {
-          Get.back();
-        }
-
-        _isLoading = false;
-        update();
-        if(updateUserModel != null) {
-          updateUserModel.sessionInfo = vId;
-        }
-
-        if(canRoute) {
-          if(ResponsiveHelper.isDesktop(Get.context)) {
-
+          if(Get.isDialogOpen!) {
             Get.back();
-            Get.dialog(VerificationScreen(
-              number: phoneNumber, email: null, token: token, fromSignUp: fromSignUp, fromForgetPassword: !fromSignUp,
-              loginType: loginType, password: '', firebaseSession: vId, userModel: updateUserModel,
-            ));
-          } else {
-            Get.toNamed(RouteHelper.getVerificationRoute(
-              phoneNumber, '', token, fromSignUp ? RouteHelper.signUp : RouteHelper.forgotPassword, '', loginType,
-              session: vId, updateUserModel: updateUserModel,
-            ));
           }
-        }
-      },
-      codeAutoRetrievalTimeout: (String verificationId) {
-        if(Get.isDialogOpen!) {
-          Get.back();
-        }
-        showCustomSnackBar('timed_out_please_try_again_after_few_minutes'.tr);
-      },
-    );
+
+          if(e.code == 'invalid-phone-number') {
+            showCustomSnackBar('please_submit_a_valid_phone_number'.tr);
+          }else{
+            showCustomSnackBar(e.message?.replaceAll('_', ' '));
+          }
+
+        },
+        codeSent: (String vId, int? resendToken) {
+
+          if(Get.isDialogOpen!) {
+            Get.back();
+          }
+
+          _isLoading = false;
+          _isFirebaseVerifying = false;
+          update();
+          if(updateUserModel != null) {
+            updateUserModel.sessionInfo = vId;
+          }
+
+          if(canRoute) {
+            if(ResponsiveHelper.isDesktop(Get.context)) {
+
+              Get.back();
+              Get.dialog(VerificationScreen(
+                number: phoneNumber, email: null, token: token, fromSignUp: fromSignUp, fromForgetPassword: !fromSignUp,
+                loginType: loginType, password: '', firebaseSession: vId, userModel: updateUserModel,
+              ));
+            } else {
+              Get.toNamed(RouteHelper.getVerificationRoute(
+                phoneNumber, '', token, fromSignUp ? RouteHelper.signUp : RouteHelper.forgotPassword, '', loginType,
+                session: vId, updateUserModel: updateUserModel,
+              ));
+            }
+          }
+        },
+        codeAutoRetrievalTimeout: (String verificationId) {
+          _isFirebaseVerifying = false;
+          if(Get.isDialogOpen!) {
+            Get.back();
+          }
+          showCustomSnackBar('timed_out_please_try_again_after_few_minutes'.tr);
+        },
+      );
+    } catch (_) {
+      _isLoading = false;
+      _isFirebaseVerifying = false;
+      update();
+      rethrow;
+    }
 
   }
 

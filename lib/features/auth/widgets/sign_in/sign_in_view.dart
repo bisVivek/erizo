@@ -169,6 +169,9 @@ class _SignInViewState extends State<SignInView> {
   }
   
   void _otpLogin(AuthController authController, String countryDialCode, CentralizeLoginType loginType) async {
+    if(authController.isLoading || authController.isFirebaseVerifying) {
+      return;
+    }
     String phone = _phoneController.text.trim();
     String numberWithCountryCode = countryDialCode+phone;
     PhoneValid phoneValid = await CustomValidator.isPhoneValid(numberWithCountryCode);
