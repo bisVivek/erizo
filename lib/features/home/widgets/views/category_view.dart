@@ -35,71 +35,34 @@ class CategoryView extends StatelessWidget {
                     height: 158,
                     child: categoryController.categoryList != null ? ListView.builder(
                       controller: scrollController,
-                      itemCount: categoryController.categoryList!.length > 10 ? 10 : categoryController.categoryList!.length,
-                      padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeDefault),
+                      itemCount: categoryController.categoryList!.length,
+                      padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeDefault),
                       physics: const BouncingScrollPhysics(),
                       scrollDirection: Axis.horizontal,
                       itemBuilder: (context, index) {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeDefault),
                           child: InkWell(
-                            onTap: () {
-                              if(index == 9 && categoryController.categoryList!.length > 10) {
-                                Get.toNamed(RouteHelper.getCategoryRoute());
-                              } else {
-                                Get.toNamed(RouteHelper.getCategoryItemRoute(
-                                  categoryController.categoryList![index].id, categoryController.categoryList![index].name!,
-                                ));
-                              }
-                            },
+                            onTap: () => Get.toNamed(RouteHelper.getCategoryItemRoute(
+                              categoryController.categoryList![index].id, categoryController.categoryList![index].name!,
+                            )),
                             child: SizedBox(
                               width: 80,
                               child: Column(children: [
-                                SizedBox(
-                                  height: 75, width: 75,
-                                  child: Stack(children: [
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                                      child: CustomImage(
-                                        image: '${categoryController.categoryList![index].imageFullUrl}',
-                                        height: 75, width: 75, fit: BoxFit.cover,
-                                      ),
-                                    ),
-
-                                    (index == 9 && categoryController.categoryList!.length > 10) ? Positioned(
-                                      right: 0, left: 0, top: 0, bottom: 0,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                            colors: [
-                                              Theme.of(context).primaryColor.withValues(alpha: 0.4),
-                                              Theme.of(context).primaryColor.withValues(alpha: 0.6),
-                                              Theme.of(context).primaryColor.withValues(alpha: 0.4),
-                                            ],
-                                          ),
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            '+${categoryController.categoryList!.length - 10}',
-                                            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).cardColor),
-                                            maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-                                          ),
-                                        )
-                                      ),
-                                    ) : const SizedBox(),
-
-                                  ]),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                                  child: CustomImage(
+                                    image: '${categoryController.categoryList![index].imageFullUrl}',
+                                    height: 75, width: 75, fit: BoxFit.cover,
+                                  ),
                                 ),
                                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
                                 Padding(
                                   padding: EdgeInsets.only(right: index == 0 ? Dimensions.paddingSizeExtraSmall : 0),
                                   child: Text(
-                                    (index == 9 && categoryController.categoryList!.length > 10) ? 'see_all'.tr : categoryController.categoryList![index].name!,
-                                    style: robotoMedium.copyWith(fontSize: 11, color: (index == 9 && categoryController.categoryList!.length > 10) ? Theme.of(context).primaryColor : Theme.of(context).textTheme.bodyMedium!.color),
+                                    categoryController.categoryList![index].name!,
+                                    style: robotoMedium.copyWith(fontSize: 11, color: Theme.of(context).textTheme.bodyMedium!.color),
                                     maxLines: Get.find<LocalizationController>().isLtr ? 2 : 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
                                   ),
                                 ),
@@ -159,21 +122,15 @@ class PharmacyCategoryView extends StatelessWidget {
           physics: const BouncingScrollPhysics(),
           shrinkWrap: true,
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeDefault),
-          itemCount: categoryController.categoryList!.length > 10 ? 10 : categoryController.categoryList!.length,
+          padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeDefault),
+          itemCount: categoryController.categoryList!.length,
           itemBuilder: (context, index) {
             return Padding(
               padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeDefault),
               child: InkWell(
-                onTap: () {
-                  if(index == 9 && categoryController.categoryList!.length > 10) {
-                    Get.toNamed(RouteHelper.getCategoryRoute());
-                  } else {
-                    Get.toNamed(RouteHelper.getCategoryItemRoute(
-                      categoryController.categoryList![index].id, categoryController.categoryList![index].name!,
-                    ));
-                  }
-                },
+                onTap: () => Get.toNamed(RouteHelper.getCategoryItemRoute(
+                  categoryController.categoryList![index].id, categoryController.categoryList![index].name!,
+                )),
                 borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                 child: Container(
                   width: 70,
@@ -190,49 +147,19 @@ class PharmacyCategoryView extends StatelessWidget {
                   ),
                   child: Column(children: [
 
-                    Stack(
-                      children: [
-
-                        ClipRRect(
-                          borderRadius: const BorderRadius.only(topLeft: Radius.circular(100), topRight: Radius.circular(100)),
-                          child: CustomImage(
-                            image: '${categoryController.categoryList![index].imageFullUrl}',
-                            height: 60, width: double.infinity, fit: BoxFit.cover,
-                          ),
-                        ),
-
-                        (index == 9 && categoryController.categoryList!.length > 10) ? Positioned(
-                          right: 0, left: 0, top: 0, bottom: 0,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: const BorderRadius.only(topLeft: Radius.circular(100), topRight: Radius.circular(100)),
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Theme.of(context).primaryColor.withValues(alpha: 0.4),
-                                  Theme.of(context).primaryColor.withValues(alpha: 0.6),
-                                  Theme.of(context).primaryColor.withValues(alpha: 0.4),
-                                ],
-                              ),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '+${categoryController.categoryList!.length - 10}',
-                                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).cardColor),
-                                maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-                              ),
-                            )
-                          ),
-                        ) : const SizedBox(),
-                      ],
+                    ClipRRect(
+                      borderRadius: const BorderRadius.only(topLeft: Radius.circular(100), topRight: Radius.circular(100)),
+                      child: CustomImage(
+                        image: '${categoryController.categoryList![index].imageFullUrl}',
+                        height: 60, width: double.infinity, fit: BoxFit.cover,
+                      ),
                     ),
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
                     Expanded(child: Text(
-                      (index == 9 && categoryController.categoryList!.length > 10) ? 'see_all'.tr :  categoryController.categoryList![index].name!,
+                      categoryController.categoryList![index].name!,
                       style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall,
-                      color: (index == 9 && categoryController.categoryList!.length > 10) ? Theme.of(context).primaryColor : Theme.of(context).textTheme.bodyMedium!.color),
+                      color: Theme.of(context).textTheme.bodyMedium!.color),
                       maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
                     )),
                   ]),
@@ -262,67 +189,32 @@ class FoodCategoryView extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             shrinkWrap: true,
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeDefault),
-            itemCount: categoryController.categoryList!.length > 10 ? 10 : categoryController.categoryList!.length,
+            padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeDefault),
+            itemCount: categoryController.categoryList!.length,
             itemBuilder: (context, index) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeDefault),
                 child: InkWell(
-                  onTap: () {
-                    if(index == 9 && categoryController.categoryList!.length > 10) {
-                      Get.toNamed(RouteHelper.getCategoryRoute());
-                    } else {
-                      Get.toNamed(RouteHelper.getCategoryItemRoute(
-                        categoryController.categoryList![index].id, categoryController.categoryList![index].name!,
-                      ));
-                    }
-                  },
+                  onTap: () => Get.toNamed(RouteHelper.getCategoryItemRoute(
+                    categoryController.categoryList![index].id, categoryController.categoryList![index].name ?? '',
+                  )),
                   borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                   child: SizedBox(
                     width: 60,
                     child: Column(children: [
 
-                      Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: const BorderRadius.all(Radius.circular(100)),
-                            child: CustomImage(
-                              image: '${categoryController.categoryList![index].imageFullUrl}',
-                              height: 60, width: double.infinity, fit: BoxFit.cover,
-                            ),
-                          ),
-
-                          (index == 9 && categoryController.categoryList!.length > 10) ? Positioned(
-                            right: 0, left: 0, top: 0, bottom: 0,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.all(Radius.circular(100)),
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Theme.of(context).primaryColor.withValues(alpha: 0.4),
-                                    Theme.of(context).primaryColor.withValues(alpha: 0.6),
-                                    Theme.of(context).primaryColor.withValues(alpha: 0.4),
-                                  ],
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  '+${categoryController.categoryList!.length - 10}',
-                                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).cardColor),
-                                  maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-                                ),
-                              )
-                            ),
-                          ) : const SizedBox(),
-                        ],
+                      ClipRRect(
+                        borderRadius: const BorderRadius.all(Radius.circular(100)),
+                        child: CustomImage(
+                          image: '${categoryController.categoryList![index].imageFullUrl}',
+                          height: 60, width: double.infinity, fit: BoxFit.cover,
+                        ),
                       ),
                       const SizedBox(height: Dimensions.paddingSizeSmall),
 
                       Expanded(child: Text(
-                        (index == 9 && categoryController.categoryList!.length > 10) ?  'see_all'.tr : categoryController.categoryList![index].name ?? '',
-                        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: (index == 9 && categoryController.categoryList!.length > 10) ? Theme.of(context).primaryColor : Theme.of(context).textTheme.bodyMedium!.color),
+                        categoryController.categoryList![index].name ?? '',
+                        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyMedium!.color),
                         maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
                       )),
                     ]),

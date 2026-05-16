@@ -68,7 +68,6 @@ class OtpLoginWidget extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: Dimensions.paddingSizeSmall),
-
                   Text('remember_me'.tr, style: robotoRegular),
                 ],
               ),
