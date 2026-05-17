@@ -13,6 +13,7 @@ import 'package:sixam_mart/common/widgets/custom_app_bar.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:sixam_mart/features/checkout/widgets/payment_failed_dialog.dart';
 import 'package:sixam_mart/features/wallet/widgets/fund_payment_dialog_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class PaymentScreen extends StatefulWidget {
   final OrderModel orderModel;
@@ -249,8 +250,22 @@ class MyInAppBrowser extends InAppBrowser {
 
   @override
   Future<NavigationActionPolicy> shouldOverrideUrlLoading(navigationAction) async {
+    final uri = navigationAction.request.url;
     if (kDebugMode) {
-      print("\n\nOverride ${navigationAction.request.url}\n\n");
+      print("\n\nOverride $uri\n\n");
+    }
+    if (uri != null) {
+      const allowedSchemes = {'http', 'https', 'file', 'chrome', 'data', 'javascript', 'about'};
+      if (!allowedSchemes.contains(uri.scheme.toLowerCase())) {
+        try {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        } catch (e) {
+          if (kDebugMode) {
+            print('Failed to launch $uri: $e');
+          }
+        }
+        return NavigationActionPolicy.CANCEL;
+      }
     }
     return NavigationActionPolicy.ALLOW;
   }

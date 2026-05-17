@@ -97,6 +97,7 @@ class PaymentScreenState extends State<PaymentWebViewScreen> {
               initialUserScripts: UnmodifiableListView<UserScript>([]),
               pullToRefreshController: pullToRefreshController,
               initialSettings: InAppWebViewSettings(
+                useShouldOverrideUrlLoading: true,
                 isInspectable: kDebugMode,
                 mediaPlaybackRequiresUserGesture: false,
                 allowsInlineMediaPlayback: true,
@@ -118,10 +119,17 @@ class PaymentScreenState extends State<PaymentWebViewScreen> {
                 });
               },
               shouldOverrideUrlLoading: (controller, navigationAction) async {
-                Uri uri = navigationAction.request.url!;
-                if (!["http", "https", "file", "chrome", "data", "javascript", "about"].contains(uri.scheme)) {
-                  if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                final uri = navigationAction.request.url;
+                if (uri != null) {
+                  const allowedSchemes = {'http', 'https', 'file', 'chrome', 'data', 'javascript', 'about'};
+                  if (!allowedSchemes.contains(uri.scheme.toLowerCase())) {
+                    try {
+                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                    } catch (e) {
+                      if (kDebugMode) {
+                        debugPrint('Failed to launch $uri: $e');
+                      }
+                    }
                     return NavigationActionPolicy.CANCEL;
                   }
                 }
