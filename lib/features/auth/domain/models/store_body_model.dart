@@ -72,10 +72,16 @@ class StoreBodyModel {
     data['latitude'] = lat!;
     data['longitude'] = lng!;
     data['f_name'] = fName!;
-    data['l_name'] = lName!;
+    if (lName != null && lName!.isNotEmpty) {
+      data['l_name'] = lName!;
+    }
     data['phone'] = phone!;
-    data['email'] = email!;
-    data['password'] = password!;
+    if (email != null && email!.isNotEmpty) {
+      data['email'] = email!;
+    }
+    if (password != null && password!.isNotEmpty) {
+      data['password'] = password!;
+    }
     data['zone_id'] = zoneId!;
     data['module_id'] = moduleId!;
     data['delivery_time_type'] = deliveryTimeType!;

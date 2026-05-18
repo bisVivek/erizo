@@ -39,10 +39,16 @@ class DeliveryManBody {
   Map<String, String> toJson() {
     final Map<String, String> data = <String, String>{};
     data['f_name'] = fName!;
-    data['l_name'] = lName!;
+    if (lName != null && lName!.isNotEmpty) {
+      data['l_name'] = lName!;
+    }
     data['phone'] = phone!;
-    data['email'] = email!;
-    data['password'] = password!;
+    if (email != null && email!.isNotEmpty) {
+      data['email'] = email!;
+    }
+    if (password != null && password!.isNotEmpty) {
+      data['password'] = password!;
+    }
     data['identity_type'] = identityType!;
     data['identity_number'] = identityNumber!;
     data['earning'] = earning!;

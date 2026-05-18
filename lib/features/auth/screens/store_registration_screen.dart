@@ -23,7 +23,6 @@ import 'package:sixam_mart/common/models/translation.dart';
 import 'package:sixam_mart/common/models/config_model.dart';
 import 'package:sixam_mart/features/auth/controllers/store_registration_controller.dart';
 import 'package:sixam_mart/features/auth/widgets/custom_time_picker_widget.dart';
-import 'package:sixam_mart/features/auth/widgets/pass_view_widget.dart';
 import 'package:sixam_mart/features/auth/widgets/select_location_view_widget.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/validate_check.dart';
@@ -54,16 +53,12 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
   final TextEditingController _lNameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
   final List<FocusNode> _nameFocus = [];
   final List<FocusNode> _addressFocus = [];
   final FocusNode _fNameFocus = FocusNode();
   final FocusNode _lNameFocus = FocusNode();
   final FocusNode _phoneFocus = FocusNode();
   final FocusNode _emailFocus = FocusNode();
-  final FocusNode _passwordFocus = FocusNode();
-  final FocusNode _confirmPasswordFocus = FocusNode();
   final List<Language>? _languageList = Get.find<SplashController>().configModel!.language;
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _storeInfoScrollKey = GlobalKey();
@@ -96,9 +91,6 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
     Get.find<StoreRegistrationController>().storeStatusChange(0.1, isUpdate: false);
     Get.find<StoreRegistrationController>().getZoneList();
     Get.find<StoreRegistrationController>().selectModuleIndex(-1, canUpdate: false);
-    if(Get.find<StoreRegistrationController>().showPassView){
-      Get.find<StoreRegistrationController>().showHidePass(isUpdate: false);
-    }
     Get.find<StoreRegistrationController>().resetBusiness();
     Get.find<StoreRegistrationController>().clearPickupZone();
 
@@ -787,64 +779,13 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                                 titleText: 'write_email'.tr,
                                 controller: _emailController,
                                 focusNode: _emailFocus,
-                                nextFocus: _passwordFocus,
+                                inputAction: TextInputAction.done,
                                 inputType: TextInputType.emailAddress,
                                 prefixIcon: Icons.email,
                                 iconSize: 25,
-                                required: true,
-                                labelText: 'email'.tr,
-                                validator: (value) => ValidateCheck.validateEmail(value),
+                                labelText: '${'email'.tr} (${'optional'.tr})',
+                                validator: (value) => ValidateCheck.validateOptionalEmail(value),
                               ),
-                              const SizedBox(height: Dimensions.paddingSizeExtremeLarge),
-
-                              GetBuilder<StoreRegistrationController>(builder: (storeRegController) {
-                                return Column(children: [
-                                  CustomTextField(
-                                    titleText: '8+characters'.tr,
-                                    controller: _passwordController,
-                                    focusNode: _passwordFocus,
-                                    nextFocus: _confirmPasswordFocus,
-                                    inputType: TextInputType.visiblePassword,
-                                    prefixIcon: Icons.lock,
-                                    iconSize: 25,
-                                    isPassword: true,
-                                    onChanged: (value){
-                                      if(value != null && value.isNotEmpty){
-                                        if(!storeRegController.showPassView){
-                                          storeRegController.showHidePass();
-                                        }
-                                        storeRegController.validPassCheck(value);
-                                      }else{
-                                        if(storeRegController.showPassView){
-                                          storeRegController.showHidePass();
-                                        }
-                                      }
-                                    },
-                                    required: true,
-                                    labelText: 'password'.tr,
-                                    validator: (value) => ValidateCheck.validateEmptyText(value, "password_field_is_required".tr),
-                                  ),
-                                  storeRegController.showPassView ? const PassViewWidget() : const SizedBox(),
-
-                                ]);
-                              }),
-
-                              const SizedBox(height: Dimensions.paddingSizeExtremeLarge),
-
-                              CustomTextField(
-                                titleText: '8+characters'.tr,
-                                controller: _confirmPasswordController,
-                                focusNode: _confirmPasswordFocus,
-                                inputType: TextInputType.visiblePassword,
-                                inputAction: TextInputAction.done,
-                                prefixIcon: Icons.lock,
-                                iconSize: 25,
-                                isPassword: true,
-                                required: true,
-                                labelText: 'confirm_password'.tr,
-                                validator: (value) => ValidateCheck.validateEmptyText(value, "password_field_is_required".tr),
-                              ),
-                              // const SizedBox(height: Dimensions.paddingSizeExtraLarge),
                             ]),
                           ),
 
@@ -1596,73 +1537,17 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
           margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
           child: Column(children: [
 
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-              Expanded(
-                child: CustomTextField(
-                  titleText: 'write_email'.tr,
-                  controller: _emailController,
-                  focusNode: _emailFocus,
-                  nextFocus: _passwordFocus,
-                  inputType: TextInputType.emailAddress,
-                  prefixIcon: Icons.email,
-                  iconSize: 25,
-                  required: true,
-                  labelText: 'email'.tr,
-                  validator: (value) => ValidateCheck.validateEmail(value),
-                ),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeLarge),
-
-              Expanded(
-                child: Column(children: [
-
-                  CustomTextField(
-                    titleText: '8+characters'.tr,
-                    controller: _passwordController,
-                    focusNode: _passwordFocus,
-                    nextFocus: _confirmPasswordFocus,
-                    inputType: TextInputType.visiblePassword,
-                    prefixIcon: Icons.lock,
-                    iconSize: 25,
-                    isPassword: true,
-                    onChanged: (value){
-                      if(value != null && value.isNotEmpty){
-                        if(!storeRegController.showPassView){
-                          storeRegController.showHidePass();
-                        }
-                        storeRegController.validPassCheck(value);
-                      }else{
-                        if(storeRegController.showPassView){
-                          storeRegController.showHidePass();
-                        }
-                      }
-                    },
-                    required: true,
-                    labelText: 'password'.tr,
-                    validator: (value) => ValidateCheck.validateEmptyText(value, "password_field_is_required".tr),
-                  ),
-
-                  storeRegController.showPassView ? const PassViewWidget() : const SizedBox(),
-
-                ]),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeLarge),
-
-              Expanded(child: CustomTextField(
-                titleText: '8+characters'.tr,
-                controller: _confirmPasswordController,
-                focusNode: _confirmPasswordFocus,
-                inputType: TextInputType.visiblePassword,
-                inputAction: TextInputAction.done,
-                prefixIcon: Icons.lock,
-                iconSize: 25,
-                isPassword: true,
-                required: true,
-                labelText: 'confirm_password'.tr,
-                validator: (value) => ValidateCheck.validateEmptyText(value, "password_field_is_required".tr),
-              )),
-            ]),
+            CustomTextField(
+              titleText: 'write_email'.tr,
+              controller: _emailController,
+              focusNode: _emailFocus,
+              inputAction: TextInputAction.done,
+              inputType: TextInputType.emailAddress,
+              prefixIcon: Icons.email,
+              iconSize: 25,
+              labelText: '${'email'.tr} (${'optional'.tr})',
+              validator: (value) => ValidateCheck.validateOptionalEmail(value),
+            ),
             const SizedBox(height: Dimensions.paddingSizeLarge),
           ]),
         ),
@@ -1690,8 +1575,6 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
               _lNameController.text = '';
               _lNameController.text = '';
               _tinNumberController.text = '';
-              _passwordController.text = '';
-              _confirmPasswordController.text = '';
               for(int i =0; i< _nameController.length; i++ ){
                 _nameController[i].text = '';
               }
@@ -1748,8 +1631,6 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
             String lName = _lNameController.text.trim();
             String phone = _phoneController.text.trim();
             String email = _emailController.text.trim();
-            String password = _passwordController.text.trim();
-            String confirmPassword = _confirmPasswordController.text.trim();
             bool valid = false;
             try {
               double.parse(maxTime);
@@ -1843,18 +1724,8 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
                     showCustomSnackBar('enter_your_last_name'.tr);
                   }else if(phone.isEmpty) {
                     showCustomSnackBar('enter_phone_number'.tr);
-                  }else if(email.isEmpty) {
-                    showCustomSnackBar('enter_email_address'.tr);
-                  }else if(!GetUtils.isEmail(email)) {
+                  }else if(email.isNotEmpty && !GetUtils.isEmail(email)) {
                     showCustomSnackBar('enter_a_valid_email_address'.tr);
-                  }else if(password.isEmpty) {
-                    showCustomSnackBar('enter_password'.tr);
-                  }else if(password.length < 8) {
-                    showCustomSnackBar('password_should_be'.tr);
-                  }else if(password != confirmPassword) {
-                    showCustomSnackBar('confirm_password_does_not_matched'.tr);
-                  }else if(!storeRegController.spatialCheck || !storeRegController.lowercaseCheck || !storeRegController.uppercaseCheck || !storeRegController.numberCheck || !storeRegController.lengthCheck) {
-                    showCustomSnackBar('provide_valid_password'.tr);
                   }else {
                     storeRegController.storeStatusChange(0.9);
                   }
@@ -1878,9 +1749,10 @@ class _StoreRegistrationScreenState extends State<StoreRegistrationScreen> with 
 
               storeRegController.registerStore(StoreBodyModel(
                 translation: jsonEncode(translation), minDeliveryTime: minTime,
-                maxDeliveryTime: maxTime, lat: storeRegController.restaurantLocation!.latitude.toString(), email: email,
+                maxDeliveryTime: maxTime, lat: storeRegController.restaurantLocation!.latitude.toString(),
+                email: email.isNotEmpty ? email : null,
                 lng: storeRegController.restaurantLocation!.longitude.toString(), fName: fName, lName: lName, phone: _countryDialCode! + phone,
-                password: password, zoneId: storeRegController.zoneList![storeRegController.selectedZoneIndex!].id.toString(),
+                zoneId: storeRegController.zoneList![storeRegController.selectedZoneIndex!].id.toString(),
                 moduleId: storeRegController.moduleList![storeRegController.selectedModuleIndex!].id.toString(),
                 deliveryTimeType: storeRegController.storeTimeUnit,
                 businessPlan: storeRegController.businessIndex == 0 ? 'commission' : 'subscription',

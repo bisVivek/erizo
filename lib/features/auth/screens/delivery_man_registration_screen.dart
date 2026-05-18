@@ -6,11 +6,9 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sixam_mart/features/language/controllers/language_controller.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
-import 'package:sixam_mart/features/auth/controllers/store_registration_controller.dart';
 import 'package:sixam_mart/features/auth/domain/models/delivery_man_body.dart';
 import 'package:sixam_mart/features/auth/controllers/deliveryman_registration_controller.dart';
 import 'package:sixam_mart/features/auth/widgets/condition_check_box_widget.dart';
-import 'package:sixam_mart/features/auth/widgets/pass_view_widget.dart';
 import 'package:sixam_mart/helper/custom_validator.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/validate_check.dart';
@@ -37,15 +35,11 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
   final TextEditingController _lNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
   final TextEditingController _identityNumberController = TextEditingController();
   final FocusNode _fNameNode = FocusNode();
   final FocusNode _lNameNode = FocusNode();
   final FocusNode _emailNode = FocusNode();
   final FocusNode _phoneNode = FocusNode();
-  final FocusNode _passwordNode = FocusNode();
-  final FocusNode _confirmPasswordNode = FocusNode();
   final FocusNode _identityNumberNode = FocusNode();
   String? _countryDialCode;
   GlobalKey<FormState>? _formKeyStep1;
@@ -58,12 +52,8 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
     _formKeyStep1 = GlobalKey<FormState>();
     _formKeyStep2 = GlobalKey<FormState>();
     _countryDialCode = CountryCode.fromCountryCode(Get.find<SplashController>().configModel!.country!).dialCode;
-    if(Get.find<DeliverymanRegistrationController>().showPassView){
-      Get.find<DeliverymanRegistrationController>().showHidePass();
-    }
     Get.find<DeliverymanRegistrationController>().pickDmImage(false, true);
     Get.find<DeliverymanRegistrationController>().dmStatusChange(0.4, isUpdate: false);
-    Get.find<StoreRegistrationController>().validPassCheck('', isUpdate: false);
     Get.find<DeliverymanRegistrationController>().setIdentityTypeIndex(Get.find<DeliverymanRegistrationController>().identityTypeList[0], false);
     Get.find<DeliverymanRegistrationController>().setDMTypeIndex(0, false);
     Get.find<DeliverymanRegistrationController>().getZoneList();
@@ -293,59 +283,15 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                           const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
                           CustomTextField(
-                            labelText: 'email'.tr,
+                            labelText: '${'email'.tr} (${'optional'.tr})',
                             titleText: 'enter_email'.tr,
                             controller: _emailController,
                             focusNode: _emailNode,
-                            nextFocus: _passwordNode,
+                            inputAction: TextInputAction.done,
                             inputType: TextInputType.emailAddress,
                             prefixIcon: Icons.email,
-                            required: true,
-                            validator: (value) => ValidateCheck.validateEmptyText(value, null),
+                            validator: (value) => ValidateCheck.validateOptionalEmail(value),
                           ),
-                          const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                          CustomTextField(
-                            labelText: 'password'.tr,
-                            titleText: '8_character'.tr,
-                            controller: _passwordController,
-                            focusNode: _passwordNode,
-                            nextFocus: _identityNumberNode,
-                            inputAction: TextInputAction.done,
-                            inputType: TextInputType.visiblePassword,
-                            isPassword: true,
-                            prefixIcon: Icons.lock,
-                            onChanged: (value){
-                              if(value != null && value.isNotEmpty){
-                                if(!deliverymanRegistrationController.showPassView){
-                                  deliverymanRegistrationController.showHidePass();
-                                }
-                                deliverymanRegistrationController.validPassCheck(value);
-                              }else{
-                                if(deliverymanRegistrationController.showPassView){
-                                  deliverymanRegistrationController.showHidePass();
-                                }
-                              }
-                            },
-                            required: true,
-                            validator: (value) => ValidateCheck.validateEmptyText(value, null),
-                          ),
-
-                          deliverymanRegistrationController.showPassView ? const PassViewWidget(forStoreRegistration: false) : const SizedBox(),
-                          const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                          CustomTextField(
-                            labelText: 'confirm_password'.tr,
-                            titleText: '8_character'.tr,
-                            controller: _confirmPasswordController,
-                            focusNode: _confirmPasswordNode,
-                            inputAction: TextInputAction.done,
-                            inputType: TextInputType.visiblePassword,
-                            prefixIcon: Icons.lock,
-                            isPassword: true,
-                            required: true,
-                            validator: (value) => ValidateCheck.validateEmptyText(value, null),
-                          )
                         ]),
                       ),
                     ),
@@ -707,65 +653,17 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                       ]),
                       const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 
-                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child:CustomTextField(
-                          titleText: 'email'.tr,
-                          showLabelText: false,
-                          controller: _emailController,
-                          focusNode: _emailNode,
-                          nextFocus: _passwordNode,
-                          inputType: TextInputType.emailAddress,
-                          prefixIcon: Icons.email,
-                          showTitle: true,
-                        )),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                        Expanded(child: Column(
-                          children: [
-                            CustomTextField(
-                              titleText: 'password'.tr,
-                              showLabelText: false,
-                              controller: _passwordController,
-                              focusNode: _passwordNode,
-                              nextFocus: _identityNumberNode,
-                              inputAction: TextInputAction.done,
-                              inputType: TextInputType.visiblePassword,
-                              isPassword: true,
-                              prefixIcon: Icons.lock,
-                              showTitle: true,
-                              onChanged: (value){
-                                // authController.validPassCheck(value);
-                                if(value != null && value.isNotEmpty){
-                                  if(!deliverymanRegistrationController.showPassView){
-                                    deliverymanRegistrationController.showHidePass();
-                                  }
-                                  deliverymanRegistrationController.validPassCheck(value);
-                                }else{
-                                  if(deliverymanRegistrationController.showPassView){
-                                    deliverymanRegistrationController.showHidePass();
-                                  }
-                                }
-                              },
-                            ),
-
-                            deliverymanRegistrationController.showPassView ? const PassViewWidget(forStoreRegistration: false) : const SizedBox(),
-                          ],
-                        )),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                        Expanded(child: CustomTextField(
-                          titleText: 'confirm_password'.tr,
-                          hintText: '8_character'.tr,
-                          showLabelText: false,
-                          controller: _confirmPasswordController,
-                          focusNode: _confirmPasswordNode,
-                          inputAction: TextInputAction.done,
-                          inputType: TextInputType.visiblePassword,
-                          prefixIcon: Icons.lock,
-                          isPassword: true,
-                          showTitle: true,
-                        ))
-                      ]),
+                      CustomTextField(
+                        titleText: '${'email'.tr} (${'optional'.tr})',
+                        showLabelText: false,
+                        controller: _emailController,
+                        focusNode: _emailNode,
+                        inputAction: TextInputAction.done,
+                        inputType: TextInputType.emailAddress,
+                        prefixIcon: Icons.email,
+                        showTitle: true,
+                        validator: (value) => ValidateCheck.validateOptionalEmail(value),
+                      ),
                     ]),
                   ),
                   const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -1041,8 +939,6 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                               _fNameController.text = '';
                               _lNameController.text = '';
                               _lNameController.text = '';
-                              _passwordController.text = '';
-                              _confirmPasswordController.text = '';
                               _identityNumberController.text = '';
                               deliverymanRegistrationController.resetDeliveryRegistration();
                             },
@@ -1083,8 +979,6 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
               String lName = _lNameController.text.trim();
               String email = _emailController.text.trim();
               String phone = _phoneController.text.trim();
-              String password = _passwordController.text.trim();
-              String confirmPassword = _confirmPasswordController.text.trim();
               String numberWithCountryCode = _countryDialCode!+phone;
               PhoneValid phoneValid = await CustomValidator.isPhoneValid(numberWithCountryCode);
 
@@ -1095,20 +989,12 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
                   showCustomSnackBar('enter_delivery_man_last_name'.tr);
                 }else if(deliverymanRegistrationController.pickedImage == null) {
                   showCustomSnackBar('pick_delivery_man_profile_image'.tr);
-                }else if(email.isEmpty) {
-                  showCustomSnackBar('enter_delivery_man_email_address'.tr);
-                }else if(!GetUtils.isEmail(email)) {
+                }else if(email.isNotEmpty && !GetUtils.isEmail(email)) {
                   showCustomSnackBar('enter_a_valid_email_address'.tr);
                 }else if(phone.isEmpty) {
                   showCustomSnackBar('enter_delivery_man_phone_number'.tr);
                 }else if(!phoneValid.isValid) {
                   showCustomSnackBar('enter_a_valid_phone_number'.tr);
-                }else if(password.isEmpty) {
-                  showCustomSnackBar('enter_password_for_delivery_man'.tr);
-                }else if(password != confirmPassword) {
-                  showCustomSnackBar('confirm_password_does_not_matched'.tr);
-                }else if(!deliverymanRegistrationController.spatialCheck || !deliverymanRegistrationController.lowercaseCheck || !deliverymanRegistrationController.uppercaseCheck || !deliverymanRegistrationController.numberCheck || !deliverymanRegistrationController.lengthCheck) {
-                  showCustomSnackBar('provide_valid_password'.tr);
                 } else {
                   deliverymanRegistrationController.dmStatusChange(0.8);
                 }
@@ -1126,7 +1012,6 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
     String lName = _lNameController.text.trim();
     String email = _emailController.text.trim();
     String phone = _phoneController.text.trim();
-    String password = _passwordController.text.trim();
     String identityNumber = _identityNumberController.text.trim();
     String numberWithCountryCode = _countryDialCode!+phone;
 
@@ -1146,9 +1031,8 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
           deliverymanRegiController.registerDeliveryMan(DeliveryManBody(
             fName: fName,
             lName: lName,
-            password: password,
             phone: numberWithCountryCode,
-            email: email,
+            email: email.isNotEmpty ? email : null,
             identityNumber: identityNumber,
             identityType: deliverymanRegiController.identityTypeList[deliverymanRegiController.identityTypeIndex],
             earning: deliverymanRegiController.dmTypeIndex == 1 ? '1' : '0',
@@ -1172,10 +1056,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
       }else if(deliverymanRegiController.pickedImage == null) {
         showCustomSnackBar('pick_delivery_man_profile_image'.tr);
         return;
-      }else if(email.isEmpty) {
-        showCustomSnackBar('enter_delivery_man_email_address'.tr);
-        return;
-      }else if(!GetUtils.isEmail(email)) {
+      }else if(email.isNotEmpty && !GetUtils.isEmail(email)) {
         showCustomSnackBar('enter_a_valid_email_address'.tr);
         return;
       }else if(phone.isEmpty) {
@@ -1183,12 +1064,6 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
         return;
       }else if(!phoneValid.isValid) {
         showCustomSnackBar('enter_a_valid_phone_number'.tr);
-        return;
-      }else if(password.isEmpty) {
-        showCustomSnackBar('enter_password_for_delivery_man'.tr);
-        return;
-      }else if(!deliverymanRegiController.spatialCheck || !deliverymanRegiController.lowercaseCheck || !deliverymanRegiController.uppercaseCheck || !deliverymanRegiController.numberCheck || !deliverymanRegiController.lengthCheck) {
-        showCustomSnackBar('provide_valid_password'.tr);
         return;
       }else if(identityNumber.isEmpty) {
         showCustomSnackBar('enter_delivery_man_identity_number'.tr);
@@ -1207,7 +1082,7 @@ class _DeliveryManRegistrationScreenState extends State<DeliveryManRegistrationS
         return;
       }else {
         deliverymanRegiController.registerDeliveryMan(DeliveryManBody(
-          fName: fName, lName: lName, password: password, phone: numberWithCountryCode, email: email,
+          fName: fName, lName: lName, phone: numberWithCountryCode, email: email.isNotEmpty ? email : null,
           identityNumber: identityNumber, identityType: deliverymanRegiController.identityTypeList[deliverymanRegiController.identityTypeIndex],
           earning: deliverymanRegiController.dmTypeIndex == 1 ? '1' : '0', zoneId: deliverymanRegiController.zoneList![deliverymanRegiController.selectedZoneIndex!].id.toString(),
           vehicleId: deliverymanRegiController.vehicles![deliverymanRegiController.vehicleIndex!].id.toString(),
