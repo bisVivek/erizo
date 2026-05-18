@@ -295,56 +295,57 @@ class CheckoutShimmerView extends StatelessWidget {
 
           const SizedBox(height: Dimensions.paddingSizeSmall),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-
-              ClipRRect(
-                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                child: Shimmer(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).shadowColor,
-                      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                    ),
-
-                    child: Row(children: [
-                      Radio(activeColor: Theme.of(context).cardColor, value: 0, groupValue: 0, onChanged: (value) {}),
-
-                      Container(
-                        height: 20, width: 100,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                        ),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                  child: Shimmer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).shadowColor,
+                        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                       ),
-                      const SizedBox(width: Dimensions.paddingSizeDefault),
-                    ]),
+                      child: Row(children: [
+                        Radio(activeColor: Theme.of(context).cardColor, value: 0, groupValue: 0, onChanged: (value) {}),
+                        Expanded(
+                          child: Container(
+                            height: 20,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).cardColor,
+                              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Dimensions.paddingSizeSmall),
+                      ]),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: Dimensions.paddingSizeDefault),
-
-              ClipRRect(
-                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                child: Shimmer(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).shadowColor,
-                      borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                    ),
-
-                    child: Row(children: [
-                      Radio(activeColor: Theme.of(context).cardColor, value: 0, groupValue: 0, onChanged: (value) {}),
-
-                      Container(
-                        height: 20, width: 100,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                        ),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                  child: Shimmer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).shadowColor,
+                        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                       ),
-                      const SizedBox(width: Dimensions.paddingSizeDefault),
-                    ]),
+                      child: Row(children: [
+                        Radio(activeColor: Theme.of(context).cardColor, value: 1, groupValue: 0, onChanged: (value) {}),
+                        Expanded(
+                          child: Container(
+                            height: 20,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).cardColor,
+                              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Dimensions.paddingSizeSmall),
+                      ]),
+                    ),
                   ),
                 ),
               ),
