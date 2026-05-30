@@ -194,6 +194,8 @@ Widget _moduleIconWidget(String? moduleType, String? iconFullUrl) {
     return Image.asset(Images.iconBurger, fit: BoxFit.contain);
   } else if(normalizedType == 'grocery') {
     return Image.asset(Images.iconGrocery, fit: BoxFit.contain);
+  } else if(normalizedType == 'services') {
+    return const Icon(Icons.home_repair_service_rounded, size: 28, color: Color(0xFF8B5CF6));
   }
 
   return CustomImage(image: '$iconFullUrl', fit: BoxFit.contain);

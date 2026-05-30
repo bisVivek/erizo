@@ -81,6 +81,7 @@ import 'package:sixam_mart/features/update/screens/update_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/wallet/screens/wallet_screen.dart';
+import 'package:sixam_mart/features/home/screens/modules/service_providers_screen.dart';
 
 class RouteHelper {
   static const String initial = '/';
@@ -149,6 +150,7 @@ class RouteHelper {
   static const String subscriptionSuccess = '/subscription-success';
   static const String subscriptionPayment = '/subscription-payment';
   static const String newUserSetupScreen = '/new-user-setup-screen';
+  static const String serviceProviders = '/service-providers';
 
   // static const String newHome = '/new-home';
   // static const String taxiModuleLocation = '/texi-module-location';
@@ -310,6 +312,7 @@ class RouteHelper {
   static String getNewUserSetupScreen({required String name, required String loginType, required String? phone, required String? email}) {
     return '$newUserSetupScreen?name=$name&login_type=$loginType&phone=$phone&email=$email';
   }
+  static String getServiceProvidersRoute(String category) => '$serviceProviders?category=$category';
 
   static List<GetPage> routes = [
     GetPage(name: initial, page: () => getRoute(DashboardScreen(pageIndex: 0, fromSplash: Get.parameters['from-splash'] == 'true'))),
@@ -562,6 +565,7 @@ class RouteHelper {
       phone: Get.parameters['phone'] != '' && Get.parameters['phone'] != 'null' ? Get.parameters['phone']!.replaceAll(' ', '+') : null,
       email: Get.parameters['email'] != '' && Get.parameters['email'] != 'null' ? Get.parameters['email']!.replaceAll(' ', '+') : null,
     )),
+    GetPage(name: serviceProviders, page: () => getRoute(ServiceProvidersScreen(categoryName: Get.parameters['category'] ?? ''))),
 
     // GetPage(name: newHome, page: () => getRoute(const TaxiHomeScreen())),
     // GetPage(name: taxiModuleLocation, page: () {

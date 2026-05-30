@@ -254,12 +254,29 @@ class SplashController extends GetxController implements GetxService {
         return const Color(0xFFF4A340);
       case AppConstants.taxi:
         return const Color(0xFF8D6AE0);
+      case AppConstants.services:
+        return const Color(0xFF8B5CF6); // Premium purple/violet theme color
       default:
         return AppConstants.defaultLightPrimary;
     }
   }
 
   Module getModuleConfig(String? moduleType) {
+    if (_data == null || _data!['module_config'] == null || _data!['module_config'][moduleType] == null) {
+      return Module(
+        orderPlaceToScheduleInterval: false,
+        addOn: false,
+        stock: false,
+        vegNonVeg: false,
+        unit: false,
+        orderAttachment: false,
+        showRestaurantText: false,
+        isParcel: false,
+        isTaxi: false,
+        newVariation: false,
+        description: 'Services Module',
+      );
+    }
     Module module = Module.fromJson(_data!['module_config'][moduleType]);
     moduleType == 'food' ? module.newVariation = true : module.newVariation = false;
     return module;
@@ -282,12 +299,27 @@ class SplashController extends GetxController implements GetxService {
   _prepareModuleList(List<ModuleModel>? moduleList) {
     if (moduleList != null) {
       _moduleList = [];
+      bool hasServices = false;
       for (var module in moduleList) {
+        if (module.moduleType == AppConstants.services) {
+          hasServices = true;
+        }
         if(module.moduleType != AppConstants.taxi && GetPlatform.isWeb) {
           _moduleList!.add(module);
         } else if(!GetPlatform.isWeb) {
           _moduleList!.add(module);
         }
+      }
+      if (!hasServices) {
+        _moduleList!.add(ModuleModel(
+          id: 999,
+          moduleName: 'Services',
+          moduleType: AppConstants.services,
+          storesCount: 0,
+          themeId: 1,
+          iconFullUrl: '',
+          description: 'Home local services solutions',
+        ));
       }
     }
     update();

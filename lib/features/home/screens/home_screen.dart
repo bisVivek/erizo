@@ -25,6 +25,7 @@ import 'package:sixam_mart/features/home/screens/modules/food_home_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/grocery_home_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/pharmacy_home_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/shop_home_screen.dart';
+import 'package:sixam_mart/features/home/screens/modules/services_home_screen.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
 import 'package:sixam_mart/features/rental_module/home/controllers/taxi_home_controller.dart';
 import 'package:sixam_mart/features/rental_module/home/screens/taxi_home_screen.dart';
@@ -209,6 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bool isShop = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.ecommerce;
       bool isGrocery = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.grocery;
       bool isTaxi = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.taxi;
+      bool isServices = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.services;
       Color accentColor = _moduleAccentColor(splashController);
 
       return GetBuilder<HomeController>(builder: (homeController) {
@@ -493,6 +495,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             : isFood ? const FoodHomeScreen()
                             : isShop ? const ShopHomeScreen()
                             : isTaxi ? const TaxiHomeScreen()
+                            : isServices ? const ServicesHomeScreen()
                             : const SizedBox(),
 
                       ]) : ModuleView(splashController: splashController),
@@ -672,6 +675,8 @@ IconData _moduleTypeIcon(String? moduleType) {
       return Icons.local_shipping_rounded;
     case AppConstants.taxi:
       return Icons.local_taxi_rounded;
+    case AppConstants.services:
+      return Icons.home_repair_service_rounded;
     default:
       return Icons.apps_rounded;
   }
@@ -706,6 +711,8 @@ Color _moduleAccentColor(SplashController splashController) {
       return const Color(0xFFFFC26F); // soft orange
     case AppConstants.taxi:
       return const Color(0xFFB39DDB); // soft violet
+    case AppConstants.services:
+      return const Color(0xFF8B5CF6); // sleek premium purple/indigo
     default:
       final int seed = (splashController.module?.id ?? 1) * 37;
       final double hue = (seed % 360).toDouble();
