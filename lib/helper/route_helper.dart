@@ -82,6 +82,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/features/wallet/screens/wallet_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/service_providers_screen.dart';
+import 'package:sixam_mart/features/home/screens/modules/service_inquiry_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/service_vendor_detail_screen.dart';
 
 class RouteHelper {
@@ -153,6 +154,7 @@ class RouteHelper {
   static const String newUserSetupScreen = '/new-user-setup-screen';
   static const String serviceProviders = '/service-providers';
   static const String serviceVendorDetail = '/service-vendor-detail';
+  static const String serviceInquiry = '/service-inquiry';
 
   // static const String newHome = '/new-home';
   // static const String taxiModuleLocation = '/texi-module-location';
@@ -316,7 +318,40 @@ class RouteHelper {
   }
   static String getServiceProvidersRoute({required int categoryId, required String categoryName}) =>
       '$serviceProviders?category_id=$categoryId&category=${Uri.encodeComponent(categoryName)}';
-  static String getServiceVendorDetailRoute(int vendorId) => '$serviceVendorDetail?vendor_id=$vendorId';
+  static String getServiceVendorDetailRoute(
+    int vendorId, {
+    int? categoryId,
+    String? categoryName,
+    String? vendorName,
+  }) {
+    String route = '$serviceVendorDetail?vendor_id=$vendorId';
+    if (categoryId != null) {
+      route += '&category_id=$categoryId';
+    }
+    if (categoryName != null && categoryName.isNotEmpty) {
+      route += '&category=${Uri.encodeComponent(categoryName)}';
+    }
+    if (vendorName != null && vendorName.isNotEmpty) {
+      route += '&vendor_name=${Uri.encodeComponent(vendorName)}';
+    }
+    return route;
+  }
+
+  static String getServiceInquiryRoute({
+    required int categoryId,
+    required String categoryName,
+    int? vendorId,
+    String? vendorName,
+  }) {
+    String route = '$serviceInquiry?category_id=$categoryId&category=${Uri.encodeComponent(categoryName)}';
+    if (vendorId != null && vendorId > 0) {
+      route += '&vendor_id=$vendorId';
+    }
+    if (vendorName != null && vendorName.isNotEmpty) {
+      route += '&vendor_name=${Uri.encodeComponent(vendorName)}';
+    }
+    return route;
+  }
 
   static List<GetPage> routes = [
     GetPage(name: initial, page: () => getRoute(DashboardScreen(pageIndex: 0, fromSplash: Get.parameters['from-splash'] == 'true'))),
@@ -575,6 +610,15 @@ class RouteHelper {
     ))),
     GetPage(name: serviceVendorDetail, page: () => getRoute(ServiceVendorDetailScreen(
       vendorId: int.parse(Get.parameters['vendor_id'] ?? '0'),
+      categoryId: int.tryParse(Get.parameters['category_id'] ?? ''),
+      categoryName: Get.parameters['category'],
+      vendorName: Get.parameters['vendor_name'],
+    ))),
+    GetPage(name: serviceInquiry, page: () => getRoute(ServiceInquiryScreen(
+      categoryId: int.parse(Get.parameters['category_id'] ?? '0'),
+      categoryName: Get.parameters['category'] ?? '',
+      vendorId: int.tryParse(Get.parameters['vendor_id'] ?? ''),
+      vendorName: Get.parameters['vendor_name'],
     ))),
 
     // GetPage(name: newHome, page: () => getRoute(const TaxiHomeScreen())),

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:sixam_mart/api/api_client.dart';
 import 'package:sixam_mart/common/models/response_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_category_model.dart';
+import 'package:sixam_mart/features/services/domain/models/service_inquiry_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_review_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_vendor_model.dart';
 import 'package:sixam_mart/features/services/domain/repositories/services_repository_interface.dart';
@@ -91,6 +92,26 @@ class ServicesRepository implements ServicesRepositoryInterface {
         return ResponseModel(false, _parseErrorMessage(response));
       }
       String message = 'review_submitted_successfully'.tr;
+      if (response.body is Map && response.body['message'] != null) {
+        message = response.body['message'].toString();
+      }
+      return ResponseModel(true, message);
+    }
+    return ResponseModel(false, _parseErrorMessage(response));
+  }
+
+  @override
+  Future<ResponseModel> submitInquiry(ServiceInquiryBodyModel body) async {
+    Response response = await apiClient.postData(
+      AppConstants.servicesInquiryUri,
+      body.toJson(),
+      handleError: false,
+    );
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      if (response.body is Map && response.body['status'] == false) {
+        return ResponseModel(false, _parseErrorMessage(response));
+      }
+      String message = 'inquiry_submitted_successfully'.tr;
       if (response.body is Map && response.body['message'] != null) {
         message = response.body['message'].toString();
       }

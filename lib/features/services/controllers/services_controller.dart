@@ -2,6 +2,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/models/response_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_category_model.dart';
+import 'package:sixam_mart/features/services/domain/models/service_inquiry_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_review_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_vendor_model.dart';
 import 'package:sixam_mart/features/services/domain/services/services_service_interface.dart';
@@ -44,6 +45,9 @@ class ServicesController extends GetxController implements GetxService {
 
   bool _isReviewSubmitting = false;
   bool get isReviewSubmitting => _isReviewSubmitting;
+
+  bool _isInquirySubmitting = false;
+  bool get isInquirySubmitting => _isInquirySubmitting;
 
   void _safeUpdate() {
     if (isClosed) {
@@ -196,6 +200,64 @@ class ServicesController extends GetxController implements GetxService {
   void setSortBy(String value) {
     _sortBy = value;
   }
+
+  Future<ResponseModel> submitServiceInquiry({
+    required int serviceCategoryId,
+    int? serviceVendorId,
+    required String userName,
+    required String userPhone,
+    required String userEmail,
+    required String details,
+    required String address,
+    String? latitude,
+    String? longitude,
+  }) async {
+    if (userName.trim().isEmpty) {
+      return ResponseModel(false, 'enter_your_name'.tr);
+    }
+    if (userPhone.trim().isEmpty) {
+      return ResponseModel(false, 'please_enter_phone_number'.tr);
+    }
+    if (userEmail.trim().isEmpty) {
+      return ResponseModel(false, 'enter_email_address'.tr);
+    }
+    if (details.trim().isEmpty) {
+      return ResponseModel(false, '${'details'.tr} ${'required'.tr}');
+    }
+    if (address.trim().isEmpty) {
+      return ResponseModel(false, 'please_enter_the_delivery_address'.tr);
+    }
+
+    _isInquirySubmitting = true;
+    _safeUpdate();
+
+    final latLng = _getUserLatLng();
+    final double lat = double.tryParse(latitude ?? latLng.$1) ?? 0;
+    final double lng = double.tryParse(longitude ?? latLng.$2) ?? 0;
+
+    final ServiceInquiryBodyModel body = ServiceInquiryBodyModel(
+      userName: userName.trim(),
+      userPhone: userPhone.trim(),
+      userEmail: userEmail.trim(),
+      serviceCategoryId: serviceCategoryId,
+      serviceVendorId: serviceVendorId,
+      details: details.trim(),
+      address: address.trim(),
+      latitude: lat,
+      longitude: lng,
+    );
+
+    final ResponseModel result = await servicesServiceInterface.submitInquiry(body);
+    _isInquirySubmitting = false;
+    _safeUpdate();
+    return result;
+  }
+
+  String? getUserAddressText() {
+    return AddressHelper.getUserAddressFromSharedPref()?.address;
+  }
+
+  (String, String) getUserLatLngForInquiry() => _getUserLatLng();
 
   (String, String) _getUserLatLng() {
     final address = AddressHelper.getUserAddressFromSharedPref();

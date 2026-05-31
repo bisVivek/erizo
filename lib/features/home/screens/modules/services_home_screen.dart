@@ -155,7 +155,7 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
                 if (firstCategory != null)
                   ElevatedButton(
                     onPressed: () {
-                      Get.toNamed(RouteHelper.getServiceProvidersRoute(
+                      Get.toNamed(RouteHelper.getServiceInquiryRoute(
                         categoryId: firstCategory.id!,
                         categoryName: firstCategory.name ?? '',
                       ));
@@ -170,7 +170,7 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Book Now',
+                          'request_service'.tr,
                           style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall),
                         ),
                         const SizedBox(width: 4),

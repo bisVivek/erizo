@@ -90,6 +90,7 @@ class AppConstants {
   static const String servicesTopUri = '/api/v1/services/top';
   static const String servicesVendorDetailsUri = '/api/v1/services/vendors';
   static const String servicesReviewUri = '/api/v1/services/reviews';
+  static const String servicesInquiryUri = '/api/v1/services/inquiry';
 
   static const String parcelCategoryUri = '/api/v1/parcel-category';
   static const String aboutUsUri = '/api/v1/about-us';

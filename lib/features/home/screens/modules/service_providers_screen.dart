@@ -42,6 +42,15 @@ class _ServiceProvidersScreenState extends State<ServiceProvidersScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Get.toNamed(RouteHelper.getServiceInquiryRoute(
+          categoryId: widget.categoryId,
+          categoryName: displayCategory,
+        )),
+        backgroundColor: const Color(0xFF8B5CF6),
+        icon: const Icon(Icons.send_rounded, color: Colors.white),
+        label: Text('request_service'.tr, style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall)),
+      ),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -155,7 +164,12 @@ class _ServiceProvidersScreenState extends State<ServiceProvidersScreen> {
 
   Widget _buildProviderCard(BuildContext context, ServiceVendorModel vendor) {
     return InkWell(
-      onTap: () => Get.toNamed(RouteHelper.getServiceVendorDetailRoute(vendor.id!)),
+      onTap: () => Get.toNamed(RouteHelper.getServiceVendorDetailRoute(
+        vendor.id!,
+        categoryId: widget.categoryId,
+        categoryName: widget.categoryName,
+        vendorName: vendor.businessName,
+      )),
       child: Container(
         margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),

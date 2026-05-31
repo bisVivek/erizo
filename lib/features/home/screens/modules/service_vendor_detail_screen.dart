@@ -2,17 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_loader.dart';
+import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/features/home/widgets/service_vendor_review_widget.dart';
 import 'package:sixam_mart/features/services/controllers/services_controller.dart';
 import 'package:sixam_mart/features/services/domain/models/service_vendor_model.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
+import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/styles.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 class ServiceVendorDetailScreen extends StatefulWidget {
   final int vendorId;
-  const ServiceVendorDetailScreen({super.key, required this.vendorId});
+  final int? categoryId;
+  final String? categoryName;
+  final String? vendorName;
+
+  const ServiceVendorDetailScreen({
+    super.key,
+    required this.vendorId,
+    this.categoryId,
+    this.categoryName,
+    this.vendorName,
+  });
 
   @override
   State<ServiceVendorDetailScreen> createState() => _ServiceVendorDetailScreenState();
@@ -25,6 +37,20 @@ class _ServiceVendorDetailScreenState extends State<ServiceVendorDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Get.find<ServicesController>().getVendorDetails(widget.vendorId);
     });
+  }
+
+  void _openInquiry(ServiceVendorModel vendor) {
+    final int? categoryId = widget.categoryId;
+    if (categoryId == null || categoryId <= 0) {
+      showCustomSnackBar('sorry_something_went_wrong'.tr);
+      return;
+    }
+    Get.toNamed(RouteHelper.getServiceInquiryRoute(
+      categoryId: categoryId,
+      categoryName: widget.categoryName ?? '',
+      vendorId: vendor.id,
+      vendorName: vendor.businessName ?? widget.vendorName,
+    ));
   }
 
   @override
@@ -43,6 +69,8 @@ class _ServiceVendorDetailScreenState extends State<ServiceVendorDetailScreen> {
         }
 
         final ServiceVendorModel vendor = servicesController.vendorDetails!;
+        final bool canRequestService = widget.categoryId != null && widget.categoryId! > 0;
+
         return SingleChildScrollView(
           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
           child: Column(
@@ -102,20 +130,42 @@ class _ServiceVendorDetailScreenState extends State<ServiceVendorDetailScreen> {
                   ],
                 ),
               ],
-              if (vendor.phone != null && vendor.phone!.isNotEmpty) ...[
+              if (vendor.phone != null && vendor.phone!.isNotEmpty || canRequestService) ...[
                 const SizedBox(height: Dimensions.paddingSizeLarge),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () => launchUrlString('tel:${vendor.phone}'),
-                    icon: const Icon(Icons.call_rounded, color: Colors.white),
-                    label: Text('call_now'.tr, style: robotoBold.copyWith(color: Colors.white)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1FB86A),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
+                Row(
+                  children: [
+                    if (vendor.phone != null && vendor.phone!.isNotEmpty)
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () => launchUrlString('tel:${vendor.phone}'),
+                          icon: const Icon(Icons.call_rounded, color: Colors.white, size: 18),
+                          label: Text('call_now'.tr, style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF1FB86A),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                      ),
+                    if (vendor.phone != null && vendor.phone!.isNotEmpty && canRequestService)
+                      const SizedBox(width: Dimensions.paddingSizeSmall),
+                    if (canRequestService)
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () => _openInquiry(vendor),
+                          icon: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                          label: Text(
+                            'request_service'.tr,
+                            style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF8B5CF6),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ],
               const SizedBox(height: Dimensions.paddingSizeLarge),
