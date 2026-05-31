@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:sixam_mart/api/api_client.dart';
+import 'package:sixam_mart/common/models/response_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_category_model.dart';
+import 'package:sixam_mart/features/services/domain/models/service_review_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_vendor_model.dart';
 import 'package:sixam_mart/features/services/domain/repositories/services_repository_interface.dart';
 import 'package:sixam_mart/util/app_constants.dart';
@@ -77,7 +79,45 @@ class ServicesRepository implements ServicesRepositoryInterface {
     }
     return vendor;
   }
+  @override
+  Future<ResponseModel> submitReview(ServiceReviewBodyModel body) async {
+    Response response = await apiClient.postData(
+      AppConstants.servicesReviewUri,
+      body.toJson(),
+      handleError: false,
+    );
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      if (response.body is Map && response.body['status'] == false) {
+        return ResponseModel(false, _parseErrorMessage(response));
+      }
+      String message = 'review_submitted_successfully'.tr;
+      if (response.body is Map && response.body['message'] != null) {
+        message = response.body['message'].toString();
+      }
+      return ResponseModel(true, message);
+    }
+    return ResponseModel(false, _parseErrorMessage(response));
+  }
 
+  String _parseErrorMessage(Response response) {
+    if (response.body is Map) {
+      final Map body = response.body as Map;
+      if (body['message'] != null) {
+        return body['message'].toString();
+      }
+      if (body['errors'] is Map) {
+        final Map errors = body['errors'] as Map;
+        if (errors.isNotEmpty) {
+          final dynamic first = errors.values.first;
+          if (first is List && first.isNotEmpty) {
+            return first.first.toString();
+          }
+          return first.toString();
+        }
+      }
+    }
+    return response.statusText ?? 'sorry_something_went_wrong'.tr;
+  }
   @override
   Future add(value) {
     throw UnimplementedError();

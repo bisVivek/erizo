@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
 import 'package:sixam_mart/common/widgets/custom_loader.dart';
+import 'package:sixam_mart/features/home/widgets/service_vendor_review_widget.dart';
 import 'package:sixam_mart/features/services/controllers/services_controller.dart';
 import 'package:sixam_mart/features/services/domain/models/service_vendor_model.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
@@ -117,6 +118,8 @@ class _ServiceVendorDetailScreenState extends State<ServiceVendorDetailScreen> {
                   ),
                 ),
               ],
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+              ServiceVendorReviewWidget(vendorId: widget.vendorId),
               if (vendor.products != null && vendor.products!.isNotEmpty) ...[
                 const SizedBox(height: Dimensions.paddingSizeLarge),
                 Text('Services', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),

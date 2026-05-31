@@ -1,6 +1,8 @@
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
+import 'package:sixam_mart/common/models/response_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_category_model.dart';
+import 'package:sixam_mart/features/services/domain/models/service_review_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_vendor_model.dart';
 import 'package:sixam_mart/features/services/domain/services/services_service_interface.dart';
 import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
@@ -36,6 +38,12 @@ class ServicesController extends GetxController implements GetxService {
 
   String _sortBy = 'rating';
   String get sortBy => _sortBy;
+
+  int _reviewRating = 0;
+  int get reviewRating => _reviewRating;
+
+  bool _isReviewSubmitting = false;
+  bool get isReviewSubmitting => _isReviewSubmitting;
 
   void _safeUpdate() {
     if (isClosed) {
@@ -122,10 +130,61 @@ class ServicesController extends GetxController implements GetxService {
     _safeUpdate();
   }
 
+  void setReviewRating(int rating) {
+    _reviewRating = rating;
+    _safeUpdate();
+  }
+
+  void resetReviewForm() {
+    _reviewRating = 0;
+    _isReviewSubmitting = false;
+  }
+
+  Future<ResponseModel> submitServiceReview({
+    required int serviceVendorId,
+    required String comment,
+    required String reviewerName,
+    required String reviewerEmail,
+  }) async {
+    if (_reviewRating == 0) {
+      return ResponseModel(false, 'give_a_rating'.tr);
+    }
+    if (comment.trim().isEmpty) {
+      return ResponseModel(false, 'write_a_review'.tr);
+    }
+    if (reviewerName.trim().isEmpty) {
+      return ResponseModel(false, 'enter_your_name'.tr);
+    }
+    if (reviewerEmail.trim().isEmpty) {
+      return ResponseModel(false, 'enter_email_address'.tr);
+    }
+
+    _isReviewSubmitting = true;
+    _safeUpdate();
+
+    final ServiceReviewBodyModel body = ServiceReviewBodyModel(
+      serviceVendorId: serviceVendorId,
+      rating: _reviewRating,
+      comment: comment.trim(),
+      reviewerName: reviewerName.trim(),
+      reviewerEmail: reviewerEmail.trim(),
+    );
+
+    final ResponseModel result = await servicesServiceInterface.submitReview(body);
+
+    if (result.isSuccess) {
+      _reviewRating = 0;
+    }
+    _isReviewSubmitting = false;
+    _safeUpdate();
+    return result;
+  }
+
   Future<void> getVendorDetails(int vendorId, {bool reload = true}) async {
     if (!reload && _vendorDetails != null && _vendorDetails!.id == vendorId) {
       return;
     }
+    resetReviewForm();
     _isLoading = true;
     _vendorDetails = null;
     _safeUpdate();
