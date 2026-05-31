@@ -22,6 +22,7 @@ import 'package:sixam_mart/features/address/controllers/address_controller.dart'
 import 'package:sixam_mart/features/rental_module/rental_cart_screen/controllers/taxi_cart_controller.dart';
 import 'package:sixam_mart/features/rental_module/rental_favourite/controllers/taxi_favourite_controller.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
+import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/common/widgets/custom_snackbar.dart';
 import 'package:sixam_mart/features/home/screens/home_screen.dart';
 import 'package:sixam_mart/features/splash/domain/services/splash_service_interface.dart';
@@ -200,10 +201,12 @@ class SplashController extends GetxController implements GetxService {
     _syncThemeWithModule(module);
     if(module != null) {
       if(_configModel != null) {
-        _configModel!.moduleConfig!.module = Module.fromJson(_data!['module_config'][module.moduleType]);
+        _configModel!.moduleConfig!.module = getModuleConfig(module.moduleType);
       }
       _cacheModule = await splashServiceInterface.setCacheModule(module);
-      if((AuthHelper.isLoggedIn() || AuthHelper.isGuestLoggedIn()) && cacheModule != null) {
+      if((AuthHelper.isLoggedIn() || AuthHelper.isGuestLoggedIn())
+          && cacheModule != null
+          && ModuleHelper.supportsProductCart(module: module)) {
         Get.find<CartController>().getCartDataOnline();
       }
     }
@@ -337,7 +340,17 @@ class SplashController extends GetxController implements GetxService {
     if(_module == null || _module!.id != _moduleList![index].id) {
       await Get.find<SplashController>().setModule(_moduleList![index]);
 
-      if(_module!.moduleType.toString() != AppConstants.taxi) {
+      if(_module!.moduleType.toString() == AppConstants.taxi) {
+        if(AuthHelper.isLoggedIn()) {
+          Get.find<HomeController>().getCashBackOfferList();
+        }
+        Get.find<TaxiCartController>().getCarCartList();
+      } else if(_module!.moduleType.toString() == AppConstants.services) {
+        if(AuthHelper.isLoggedIn()) {
+          Get.find<HomeController>().getCashBackOfferList();
+        }
+        HomeScreen.loadData(true, fromModule: true);
+      } else {
         Get.find<CartController>().getCartDataOnline();
         Get.find<ItemController>().clearItemLists();
         Get.find<BannerController>().clearBanner();
@@ -350,11 +363,6 @@ class SplashController extends GetxController implements GetxService {
           await _showInterestPage();
         }
         HomeScreen.loadData(true, fromModule: true);
-      } else {
-        if(AuthHelper.isLoggedIn()) {
-          Get.find<HomeController>().getCashBackOfferList();
-        }
-        Get.find<TaxiCartController>().getCarCartList();
       }
     }
   }

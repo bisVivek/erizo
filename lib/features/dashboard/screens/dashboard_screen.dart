@@ -20,6 +20,7 @@ import 'package:sixam_mart/features/rental_module/rental_favourite/screens/vehic
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
+import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/helper/taxi_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -129,7 +130,9 @@ class DashboardScreenState extends State<DashboardScreen> {
             && TaxiHelper.haveTaxiModule();
         final bool isTaxi = splashController.module != null
             && splashController.module!.moduleType.toString() == AppConstants.taxi;
+        final bool isServices = ModuleHelper.isServicesModule(module: splashController.module);
         final bool isParcel = isParcelModule && !isTaxiWithCache;
+        final bool showCartFab = !isParcel && !isTaxiWithCache && !isServices;
         final List<Widget> screens = _buildScreens(isParcel: isParcel, isTaxi: isTaxi);
         return PopScope(
           canPop: false,
@@ -198,7 +201,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                                   Center(
                                     heightFactor: 0.6,
                                     child: ResponsiveHelper.isDesktop(context) ? null : (widget.fromSplash && Get.find<LocationController>().showLocationSuggestion && active) ? null
-                                      : (orderController.showBottomSheet && orderController.runningOrderModel != null && orderController.runningOrderModel!.orders!.isNotEmpty && _isLogin) ? const SizedBox() : Container(
+                                      : (orderController.showBottomSheet && orderController.runningOrderModel != null && orderController.runningOrderModel!.orders!.isNotEmpty && _isLogin) ? const SizedBox() : showCartFab ? Container(
                                         width: 60, height: 60,
                                         decoration: BoxDecoration(
                                           border: Border.all(color: Theme.of(context).cardColor, width: 5),
@@ -222,7 +225,7 @@ class DashboardScreenState extends State<DashboardScreen> {
                                           elevation: 0,
                                           child: isTaxiWithCache ? TaxiCartWidget(color: Theme.of(context).cardColor, size: 22) : isParcel ? Icon(CupertinoIcons.add, size: 34, color: Theme.of(context).cardColor) : CartWidget(color: Theme.of(context).cardColor, size: 22),
                                         ),
-                                    ),
+                                    ) : const SizedBox(width: 60, height: 60),
                                   ),
 
                                   ResponsiveHelper.isDesktop(context) ? const SizedBox() : (widget.fromSplash && Get.find<LocationController>().showLocationSuggestion && active) ? const SizedBox()

@@ -6,6 +6,7 @@ import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
 import 'package:sixam_mart/features/notification/domain/models/notification_body_model.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
+import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
 import 'package:sixam_mart/common/widgets/no_internet_screen.dart';
@@ -48,7 +49,9 @@ class SplashScreenState extends State<SplashScreen> {
     });
 
     Get.find<SplashController>().initSharedData();
-    if((AuthHelper.getGuestId().isNotEmpty || AuthHelper.isLoggedIn()) && Get.find<SplashController>().cacheModule != null) {
+    if((AuthHelper.getGuestId().isNotEmpty || AuthHelper.isLoggedIn())
+        && Get.find<SplashController>().cacheModule != null
+        && ModuleHelper.supportsProductCart(module: Get.find<SplashController>().cacheModule)) {
       Get.find<CartController>().getCartDataOnline();
     }
     // _route();

@@ -59,7 +59,8 @@ class HomeScreen extends StatefulWidget {
     Get.find<FlashSaleController>().setEmptyFlashSale(fromModule: fromModule);
     // print('------------call from home');
     // await Get.find<CartController>().getCartDataOnline();
-    if(AuthHelper.isLoggedIn()) {
+    if(AuthHelper.isLoggedIn()
+        && Get.find<SplashController>().module?.moduleType.toString() != AppConstants.services) {
       Get.find<StoreController>().getVisitAgainStoreList(fromModule: fromModule);
     }
     if(Get.find<SplashController>().module != null && Get.find<SplashController>().module!.moduleType.toString() == AppConstants.services) {
@@ -216,6 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bool isGrocery = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.grocery;
       bool isTaxi = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.taxi;
       bool isServices = splashController.module != null && splashController.module!.moduleType.toString() == AppConstants.services;
+      bool showStoreSection = !showMobileModule && !isTaxi && !isServices;
       Color accentColor = _moduleAccentColor(splashController);
 
       return GetBuilder<HomeController>(builder: (homeController) {
@@ -274,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
                 splashController.setRefreshing(false);
               },
-              child: ResponsiveHelper.isDesktop(context) ? WebNewHomeScreen(
+              child: ResponsiveHelper.isDesktop(context) && !isServices ? WebNewHomeScreen(
                 scrollController: _scrollController,
               ) : CustomScrollView(
                 controller: _scrollController,
@@ -457,7 +459,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ) : const SliverToBoxAdapter(),
 
                   /// Search Button
-                  !showMobileModule && !isTaxi ? SliverPersistentHeader(
+                  showStoreSection ? SliverPersistentHeader(
                     pinned: true,
                     delegate: SliverDelegate(callback: (val){}, child: Center(child: Container(
                       height: 50, width: Dimensions.webMaxWidth,
@@ -509,7 +511,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     )),
                   ),
 
-                  !showMobileModule && !isTaxi ? SliverPersistentHeader(
+                  showStoreSection ? SliverPersistentHeader(
                     key: _headerKey,
                     pinned: true,
                     delegate: SliverDelegate(
@@ -521,7 +523,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ) : const SliverToBoxAdapter(),
 
-                  SliverToBoxAdapter(child: !showMobileModule && !isTaxi ? Center(child: GetBuilder<StoreController>(builder: (storeController) {
+                  SliverToBoxAdapter(child: showStoreSection ? Center(child: GetBuilder<StoreController>(builder: (storeController) {
                     return Padding(
                       padding: EdgeInsets.only(bottom: ResponsiveHelper.isDesktop(context) ? 0 : 100),
                       child: PaginatedListView(
