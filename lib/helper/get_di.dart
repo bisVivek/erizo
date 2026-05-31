@@ -4,6 +4,11 @@ import 'package:sixam_mart/features/brands/domain/repositories/brands_repository
 import 'package:sixam_mart/features/brands/domain/repositories/brands_repository_interface.dart';
 import 'package:sixam_mart/features/brands/domain/services/brands_service.dart';
 import 'package:sixam_mart/features/brands/domain/services/brands_service_interface.dart';
+import 'package:sixam_mart/features/services/controllers/services_controller.dart';
+import 'package:sixam_mart/features/services/domain/repositories/services_repository.dart';
+import 'package:sixam_mart/features/services/domain/repositories/services_repository_interface.dart';
+import 'package:sixam_mart/features/services/domain/services/services_service.dart';
+import 'package:sixam_mart/features/services/domain/services/services_service_interface.dart';
 import 'package:sixam_mart/features/business/controllers/business_controller.dart';
 import 'package:sixam_mart/features/business/domain/repositories/business_repo.dart';
 import 'package:sixam_mart/features/business/domain/repositories/business_repo_interface.dart';
@@ -310,6 +315,9 @@ Future<Map<String, Map<String, String>>> init() async {
   BrandsRepositoryInterface brandsRepositoryInterface = BrandsRepository(apiClient: Get.find());
   Get.lazyPut(() => brandsRepositoryInterface);
 
+  ServicesRepositoryInterface servicesRepositoryInterface = ServicesRepository(apiClient: Get.find());
+  Get.lazyPut(() => servicesRepositoryInterface);
+
   BusinessRepoInterface businessRepoInterface = BusinessRepo(apiClient: Get.find());
   Get.lazyPut(() => businessRepoInterface);
 
@@ -430,6 +438,9 @@ Future<Map<String, Map<String, String>>> init() async {
   BrandsServiceInterface brandsServiceInterface = BrandsService(brandsRepositoryInterface: Get.find());
   Get.lazyPut(() => brandsServiceInterface);
 
+  ServicesServiceInterface servicesServiceInterface = ServicesService(servicesRepositoryInterface: Get.find());
+  Get.lazyPut(() => servicesServiceInterface);
+
   BusinessServiceInterface businessServiceInterface = BusinessService(businessRepoInterface: Get.find());
   Get.lazyPut(() => businessServiceInterface);
 
@@ -490,6 +501,7 @@ Future<Map<String, Map<String, String>>> init() async {
   Get.lazyPut(() => LoyaltyController(loyaltyServiceInterface: Get.find()));
   Get.lazyPut(() => VerificationController(verificationServiceInterface: Get.find()));
   Get.lazyPut(() => BrandsController(brandsServiceInterface: Get.find()));
+  Get.lazyPut(() => ServicesController(servicesServiceInterface: Get.find()));
   Get.lazyPut(() => BusinessController(businessServiceInterface: Get.find()));
   Get.lazyPut(() => AdvertisementController(advertisementServiceInterface: Get.find()));
   Get.lazyPut(() => TaxiLocationController(taxiLocationServiceInterface: Get.find()));

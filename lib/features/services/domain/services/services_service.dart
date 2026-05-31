@@ -1,0 +1,43 @@
+import 'package:sixam_mart/features/services/domain/models/service_category_model.dart';
+import 'package:sixam_mart/features/services/domain/models/service_vendor_model.dart';
+import 'package:sixam_mart/features/services/domain/repositories/services_repository_interface.dart';
+import 'package:sixam_mart/features/services/domain/services/services_service_interface.dart';
+
+class ServicesService implements ServicesServiceInterface {
+  final ServicesRepositoryInterface servicesRepositoryInterface;
+  ServicesService({required this.servicesRepositoryInterface});
+
+  @override
+  Future<List<ServiceCategoryModel>?> getCategories() {
+    return servicesRepositoryInterface.getCategories();
+  }
+
+  @override
+  Future<List<ServiceVendorModel>?> getTopVendors() {
+    return servicesRepositoryInterface.getTopVendors();
+  }
+
+  @override
+  Future<ServiceVendorListModel?> getVendors({
+    required int categoryId,
+    String search = '',
+    String sortBy = 'rating',
+    required String latitude,
+    required String longitude,
+    int offset = 1,
+  }) {
+    return servicesRepositoryInterface.getVendors(
+      categoryId: categoryId,
+      search: search,
+      sortBy: sortBy,
+      latitude: latitude,
+      longitude: longitude,
+      offset: offset,
+    );
+  }
+
+  @override
+  Future<ServiceVendorModel?> getVendorDetails(int vendorId) {
+    return servicesRepositoryInterface.getVendorDetails(vendorId);
+  }
+}

@@ -26,6 +26,7 @@ import 'package:sixam_mart/features/home/screens/modules/grocery_home_screen.dar
 import 'package:sixam_mart/features/home/screens/modules/pharmacy_home_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/shop_home_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/services_home_screen.dart';
+import 'package:sixam_mart/features/services/controllers/services_controller.dart';
 import 'package:sixam_mart/features/parcel/controllers/parcel_controller.dart';
 import 'package:sixam_mart/features/rental_module/home/controllers/taxi_home_controller.dart';
 import 'package:sixam_mart/features/rental_module/home/screens/taxi_home_screen.dart';
@@ -61,7 +62,11 @@ class HomeScreen extends StatefulWidget {
     if(AuthHelper.isLoggedIn()) {
       Get.find<StoreController>().getVisitAgainStoreList(fromModule: fromModule);
     }
-    if(Get.find<SplashController>().module != null && !Get.find<SplashController>().configModel!.moduleConfig!.module!.isParcel! && !Get.find<SplashController>().configModel!.moduleConfig!.module!.isTaxi!) {
+    if(Get.find<SplashController>().module != null && Get.find<SplashController>().module!.moduleType.toString() == AppConstants.services) {
+      Get.find<ServicesController>().loadHomeData(reload);
+    }
+    if(Get.find<SplashController>().module != null && !Get.find<SplashController>().configModel!.moduleConfig!.module!.isParcel! && !Get.find<SplashController>().configModel!.moduleConfig!.module!.isTaxi!
+        && Get.find<SplashController>().module!.moduleType.toString() != AppConstants.services) {
       Get.find<BannerController>().getBannerList(reload);
       Get.find<StoreController>().getRecommendedStoreList();
       if(Get.find<SplashController>().module!.moduleType.toString() == AppConstants.grocery) {
@@ -223,7 +228,9 @@ class _HomeScreenState extends State<HomeScreen> {
             child: RefreshIndicator(
               onRefresh: () async {
                 splashController.setRefreshing(true);
-                if (Get.find<SplashController>().module != null && !isTaxi) {
+                if (isServices) {
+                  await Get.find<ServicesController>().loadHomeData(true);
+                } else if (Get.find<SplashController>().module != null && !isTaxi) {
                   await Get.find<LocationController>().syncZoneData();
                   await Get.find<BannerController>().getBannerList(true);
                   if (isGrocery) {

@@ -85,6 +85,10 @@ class AppConstants {
   static const String socialRegisterUri = '/api/v1/auth/social-register';
   static const String updateZoneUri = '/api/v1/customer/update-zone';
   static const String moduleUri = '/api/v1/module';
+  static const String servicesCategoriesUri = '/api/v1/services/categories';
+  static const String servicesVendorsUri = '/api/v1/services/vendors';
+  static const String servicesTopUri = '/api/v1/services/top';
+  static const String servicesVendorDetailsUri = '/api/v1/services/vendors';
   static const String parcelCategoryUri = '/api/v1/parcel-category';
   static const String aboutUsUri = '/api/v1/about-us';
   static const String privacyPolicyUri = '/api/v1/privacy-policy';
