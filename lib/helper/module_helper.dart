@@ -23,6 +23,14 @@ class ModuleHelper {
     return target?.moduleType == AppConstants.services;
   }
 
+  static bool hasServicesModule() {
+    final List<ModuleModel>? modules = Get.find<SplashController>().moduleList;
+    if (modules == null) {
+      return false;
+    }
+    return modules.any((m) => m.moduleType == AppConstants.services);
+  }
+
   static String? getActiveModuleType([ModuleModel? module]) {
     if (module != null) {
       return module.moduleType;

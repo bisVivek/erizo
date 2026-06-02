@@ -10,6 +10,7 @@ import 'package:sixam_mart/features/profile/controllers/profile_controller.dart'
 import 'package:sixam_mart/features/favourite/controllers/favourite_controller.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
+import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
@@ -124,6 +125,15 @@ class MenuDrawerState extends State<MenuDrawer> with SingleTickerProviderStateMi
         onTap: () {
           Get.back();
           Get.toNamed(RouteHelper.getRestaurantRegistrationRoute());
+        },
+      ));
+    }
+    if(ModuleHelper.hasServicesModule()) {
+      _menuList.add(Menu(
+        icon: Images.storeIcon, title: 'join_as_a_service_vendor'.tr,
+        onTap: () {
+          Get.back();
+          Get.toNamed(RouteHelper.getServiceVendorRegistrationRoute());
         },
       ));
     }

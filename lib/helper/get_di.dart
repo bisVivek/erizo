@@ -4,6 +4,7 @@ import 'package:sixam_mart/features/brands/domain/repositories/brands_repository
 import 'package:sixam_mart/features/brands/domain/repositories/brands_repository_interface.dart';
 import 'package:sixam_mart/features/brands/domain/services/brands_service.dart';
 import 'package:sixam_mart/features/brands/domain/services/brands_service_interface.dart';
+import 'package:sixam_mart/features/services/controllers/service_vendor_registration_controller.dart';
 import 'package:sixam_mart/features/services/controllers/services_controller.dart';
 import 'package:sixam_mart/features/services/domain/repositories/services_repository.dart';
 import 'package:sixam_mart/features/services/domain/repositories/services_repository_interface.dart';
@@ -502,6 +503,7 @@ Future<Map<String, Map<String, String>>> init() async {
   Get.lazyPut(() => VerificationController(verificationServiceInterface: Get.find()));
   Get.lazyPut(() => BrandsController(brandsServiceInterface: Get.find()));
   Get.lazyPut(() => ServicesController(servicesServiceInterface: Get.find()));
+  Get.lazyPut(() => ServiceVendorRegistrationController(servicesServiceInterface: Get.find()));
   Get.lazyPut(() => BusinessController(businessServiceInterface: Get.find()));
   Get.lazyPut(() => AdvertisementController(advertisementServiceInterface: Get.find()));
   Get.lazyPut(() => TaxiLocationController(taxiLocationServiceInterface: Get.find()));

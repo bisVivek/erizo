@@ -2,6 +2,7 @@ import 'package:sixam_mart/common/models/response_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_category_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_inquiry_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_review_body_model.dart';
+import 'package:sixam_mart/features/services/domain/models/service_vendor_registration_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_vendor_model.dart';
 import 'package:sixam_mart/features/services/domain/repositories/services_repository_interface.dart';
 import 'package:sixam_mart/features/services/domain/services/services_service_interface.dart';
@@ -28,6 +29,11 @@ class ServicesService implements ServicesServiceInterface {
   @override
   Future<ResponseModel> submitInquiry(ServiceInquiryBodyModel body) {
     return servicesRepositoryInterface.submitInquiry(body);
+  }
+
+  @override
+  Future<ResponseModel> registerServiceVendor(ServiceVendorRegistrationBodyModel body) {
+    return servicesRepositoryInterface.registerServiceVendor(body);
   }
 
   @override

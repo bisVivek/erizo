@@ -84,6 +84,7 @@ import 'package:sixam_mart/features/wallet/screens/wallet_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/service_providers_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/service_inquiry_screen.dart';
 import 'package:sixam_mart/features/home/screens/modules/service_vendor_detail_screen.dart';
+import 'package:sixam_mart/features/services/screens/service_vendor_registration_screen.dart';
 
 class RouteHelper {
   static const String initial = '/';
@@ -140,6 +141,7 @@ class RouteHelper {
   static const String conversation = '/conversation';
   static const String restaurantRegistration = '/store-registration';
   static const String deliveryManRegistration = '/delivery-man-registration';
+  static const String serviceVendorRegistration = '/service-vendor-registration';
   static const String refund = '/refund';
 
   static const String offlinePaymentScreen = '/offline-payment-screen';
@@ -294,6 +296,7 @@ class RouteHelper {
   static String getConversationRoute() => conversation;
   static String getRestaurantRegistrationRoute() => restaurantRegistration;
   static String getDeliverymanRegistrationRoute() => deliveryManRegistration;
+  static String getServiceVendorRegistrationRoute() => serviceVendorRegistration;
   static String getRefundRequestRoute(String orderID) => '$refund?id=$orderID';
 
   static String getOfflinePaymentScreen({
@@ -574,6 +577,7 @@ class RouteHelper {
     GetPage(name: conversation, page: () => const ConversationScreen()),
     GetPage(name: restaurantRegistration, page: () => const StoreRegistrationScreen()),
     GetPage(name: deliveryManRegistration, page: () => const DeliveryManRegistrationScreen()),
+    GetPage(name: serviceVendorRegistration, page: () => const ServiceVendorRegistrationScreen()),
     GetPage(name: refund, page: () => RefundRequestScreen(orderId: Get.parameters['id'])),
     GetPage(name: offlinePaymentScreen, page: () {
       List<int> decode = base64Decode(Get.parameters['order_body']!.replaceAll(' ', '+'));

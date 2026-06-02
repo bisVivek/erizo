@@ -4,6 +4,7 @@ import 'package:sixam_mart/common/models/response_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_category_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_inquiry_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_review_body_model.dart';
+import 'package:sixam_mart/features/services/domain/models/service_vendor_registration_body_model.dart';
 import 'package:sixam_mart/features/services/domain/models/service_vendor_model.dart';
 import 'package:sixam_mart/features/services/domain/repositories/services_repository_interface.dart';
 import 'package:sixam_mart/util/app_constants.dart';
@@ -124,6 +125,26 @@ class ServicesRepository implements ServicesRepositoryInterface {
         return ResponseModel(false, _parseErrorMessage(response));
       }
       String message = 'review_submitted_successfully'.tr;
+      if (response.body is Map && response.body['message'] != null) {
+        message = response.body['message'].toString();
+      }
+      return ResponseModel(true, message);
+    }
+    return ResponseModel(false, _parseErrorMessage(response));
+  }
+
+  @override
+  Future<ResponseModel> registerServiceVendor(ServiceVendorRegistrationBodyModel body) async {
+    Response response = await apiClient.postData(
+      AppConstants.servicesRegisterVendorUri,
+      body.toJson(),
+      handleError: false,
+    );
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      if (response.body is Map && response.body['status'] == false) {
+        return ResponseModel(false, _parseErrorMessage(response));
+      }
+      String message = 'registration_successful'.tr;
       if (response.body is Map && response.body['message'] != null) {
         message = response.body['message'].toString();
       }

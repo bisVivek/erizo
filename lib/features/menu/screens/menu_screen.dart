@@ -15,6 +15,7 @@ import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/date_converter.dart';
 import 'package:sixam_mart/helper/price_converter.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
+import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/util/images.dart';
@@ -185,7 +186,8 @@ class _MenuScreenState extends State<MenuScreen> {
                 ]),
 
                 (Get.find<SplashController>().configModel!.refEarningStatus == 1 ) || (Get.find<SplashController>().configModel!.toggleDmRegistration! && !ResponsiveHelper.isDesktop(context)) ||
-                    (Get.find<SplashController>().configModel!.toggleStoreRegistration! && !ResponsiveHelper.isDesktop(context)) ?
+                    (Get.find<SplashController>().configModel!.toggleStoreRegistration! && !ResponsiveHelper.isDesktop(context)) ||
+                    (ModuleHelper.hasServicesModule() && !ResponsiveHelper.isDesktop(context)) ?
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Padding(
                     padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
@@ -208,16 +210,25 @@ class _MenuScreenState extends State<MenuScreen> {
                       (Get.find<SplashController>().configModel!.refEarningStatus == 1 ) ? PortionWidget(
                           icon: Images.referIcon, title: 'refer_and_earn'.tr, route: RouteHelper.getReferAndEarnRoute(),
                         hideDivider: (Get.find<SplashController>().configModel!.toggleDmRegistration! && !ResponsiveHelper.isDesktop(context)) ||
-                            (Get.find<SplashController>().configModel!.toggleStoreRegistration! && !ResponsiveHelper.isDesktop(context)) ? false : true,
+                            (Get.find<SplashController>().configModel!.toggleStoreRegistration! && !ResponsiveHelper.isDesktop(context)) ||
+                            (ModuleHelper.hasServicesModule() && !ResponsiveHelper.isDesktop(context)) ? false : true,
                       ) : const SizedBox(),
 
                       (Get.find<SplashController>().configModel!.toggleDmRegistration! && !ResponsiveHelper.isDesktop(context)) ? PortionWidget(
                           icon: Images.dmIcon, title: 'join_as_a_delivery_man'.tr, route: RouteHelper.getDeliverymanRegistrationRoute(),
-                        hideDivider: (Get.find<SplashController>().configModel!.toggleStoreRegistration! && !ResponsiveHelper.isDesktop(context)) ? false : true,
+                        hideDivider: (Get.find<SplashController>().configModel!.toggleStoreRegistration! && !ResponsiveHelper.isDesktop(context)) ||
+                            (ModuleHelper.hasServicesModule() && !ResponsiveHelper.isDesktop(context)) ? false : true,
                       ) : const SizedBox(),
 
                       (Get.find<SplashController>().configModel!.toggleStoreRegistration! && !ResponsiveHelper.isDesktop(context)) ? PortionWidget(
-                          icon: Images.storeIcon, title: 'open_vendor'.tr, hideDivider: true, route: RouteHelper.getRestaurantRegistrationRoute(),
+                          icon: Images.storeIcon, title: 'open_vendor'.tr,
+                        hideDivider: ModuleHelper.hasServicesModule() && !ResponsiveHelper.isDesktop(context) ? false : true,
+                        route: RouteHelper.getRestaurantRegistrationRoute(),
+                      ) : const SizedBox(),
+
+                      (ModuleHelper.hasServicesModule() && !ResponsiveHelper.isDesktop(context)) ? PortionWidget(
+                          icon: Images.storeIcon, title: 'join_as_a_service_vendor'.tr, hideDivider: true,
+                        route: RouteHelper.getServiceVendorRegistrationRoute(),
                       ) : const SizedBox(),
                     ]),
                   )
