@@ -50,8 +50,7 @@ class SplashScreenState extends State<SplashScreen> {
 
     Get.find<SplashController>().initSharedData();
     if((AuthHelper.getGuestId().isNotEmpty || AuthHelper.isLoggedIn())
-        && Get.find<SplashController>().cacheModule != null
-        && ModuleHelper.supportsProductCart(module: Get.find<SplashController>().cacheModule)) {
+        && ModuleHelper.canFetchOnlineCart()) {
       Get.find<CartController>().getCartDataOnline();
     }
     // _route();

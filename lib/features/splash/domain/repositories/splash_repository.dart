@@ -200,6 +200,28 @@ class SplashRepository implements SplashRepositoryInterface {
   }
 
   @override
+  Future<ModuleModel?> setProductCartModule(ModuleModel? module) async {
+    if(module != null) {
+      await sharedPreferences.setString(AppConstants.productCartModuleId, jsonEncode(module.toJson()));
+      return module;
+    }
+    await sharedPreferences.remove(AppConstants.productCartModuleId);
+    return null;
+  }
+
+  @override
+  ModuleModel? getProductCartModule() {
+    if(sharedPreferences.containsKey(AppConstants.productCartModuleId)) {
+      try {
+        return ModuleModel.fromJson(jsonDecode(sharedPreferences.getString(AppConstants.productCartModuleId)!));
+      } catch (e) {
+        debugPrint('Did not get product cart module. Note: $e');
+      }
+    }
+    return null;
+  }
+
+  @override
   ModuleModel? getModule() {
     ModuleModel? module;
     if(sharedPreferences.containsKey(AppConstants.moduleId)) {

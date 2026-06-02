@@ -265,10 +265,10 @@ class CartController extends GetxController implements GetxService {
   }
 
   Future<void> getCartDataOnline({bool silent = false}) async {
-    if(!ModuleHelper.supportsProductCart()) {
+    if(!ModuleHelper.canFetchOnlineCart()) {
       return;
     }
-    if(ModuleHelper.getModule() != null || ModuleHelper.getCacheModule() != null) {
+    if(ModuleHelper.getCartModule() != null) {
       if (!silent) {
         _isLoading = true;
         update();

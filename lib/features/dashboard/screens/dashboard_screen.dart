@@ -20,7 +20,6 @@ import 'package:sixam_mart/features/rental_module/rental_favourite/screens/vehic
 import 'package:sixam_mart/helper/auth_helper.dart';
 import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
-import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/helper/taxi_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -130,9 +129,8 @@ class DashboardScreenState extends State<DashboardScreen> {
             && TaxiHelper.haveTaxiModule();
         final bool isTaxi = splashController.module != null
             && splashController.module!.moduleType.toString() == AppConstants.taxi;
-        final bool isServices = ModuleHelper.isServicesModule(module: splashController.module);
         final bool isParcel = isParcelModule && !isTaxiWithCache;
-        final bool showCartFab = !isParcel && !isTaxiWithCache && !isServices;
+        final bool showCartFab = !isParcel && !isTaxiWithCache;
         final List<Widget> screens = _buildScreens(isParcel: isParcel, isTaxi: isTaxi);
         return PopScope(
           canPop: false,

@@ -254,7 +254,7 @@ class LocationController extends GetxController implements GetxService {
 
     getZone(address.latitude, address.longitude, false).then((response) async {
       if (response.isSuccess) {
-        if(ModuleHelper.supportsProductCart()) {
+        if(ModuleHelper.canFetchOnlineCart()) {
           Get.find<CartController>().getCartDataOnline();
         }
         address.zoneId = response.zoneIds[0];

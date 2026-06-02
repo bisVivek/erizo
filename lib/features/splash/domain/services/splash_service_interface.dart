@@ -17,6 +17,8 @@ abstract class SplashServiceInterface {
   Future<void> setModule(ModuleModel? module);
   Future<ModuleModel?> setCacheModule(ModuleModel? module);
   ModuleModel? getCacheModule();
+  Future<ModuleModel?> setProductCartModule(ModuleModel? module);
+  ModuleModel? getProductCartModule();
   ModuleModel? getModule();
   Future<ResponseModel> subscribeEmail(String email);
   bool getSavedCookiesData();

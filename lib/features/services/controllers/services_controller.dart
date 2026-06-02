@@ -19,6 +19,22 @@ class ServicesController extends GetxController implements GetxService {
   List<ServiceVendorModel>? _topVendorList;
   List<ServiceVendorModel>? get topVendorList => _topVendorList;
 
+  List<ServiceCategoryModel>? _areaCategoryList;
+  List<ServiceCategoryModel>? get areaCategoryList => _areaCategoryList;
+
+  bool _isAreaSearchActive = false;
+  bool get isAreaSearchActive => _isAreaSearchActive;
+
+  bool _isAreaSearchLoading = false;
+  bool get isAreaSearchLoading => _isAreaSearchLoading;
+
+  List<ServiceCategoryModel>? get displayedCategoryList {
+    if (_isAreaSearchActive) {
+      return _areaCategoryList;
+    }
+    return _categoryList;
+  }
+
   List<ServiceVendorModel>? _vendorList;
   List<ServiceVendorModel>? get vendorList => _vendorList;
 
@@ -39,6 +55,9 @@ class ServicesController extends GetxController implements GetxService {
 
   String _sortBy = 'rating';
   String get sortBy => _sortBy;
+
+  String _searchArea = '';
+  String get searchArea => _searchArea;
 
   int _reviewRating = 0;
   int get reviewRating => _reviewRating;
@@ -98,9 +117,75 @@ class ServicesController extends GetxController implements GetxService {
     }
   }
 
+  void clearAreaSearch() {
+    _isAreaSearchActive = false;
+    _areaCategoryList = null;
+    _searchArea = '';
+    _isAreaSearchLoading = false;
+    _safeUpdate();
+  }
+
+  Future<void> searchByArea(String area) async {
+    final String areaQuery = area.trim();
+    if (areaQuery.isEmpty) {
+      clearAreaSearch();
+      return;
+    }
+
+    if (_categoryList == null) {
+      await getCategories(notify: false);
+    }
+
+    _searchArea = areaQuery;
+    _isAreaSearchActive = true;
+    _isAreaSearchLoading = true;
+    _areaCategoryList = null;
+    _safeUpdate();
+
+    final latLng = _getUserLatLng();
+    final ServiceVendorListModel? vendorListModel = await servicesServiceInterface.getVendors(
+      categoryId: 0,
+      area: areaQuery,
+      sortBy: 'rating',
+      latitude: latLng.$1,
+      longitude: latLng.$2,
+      offset: 1,
+    );
+
+    _areaCategoryList = _categoriesAvailableInArea(vendorListModel?.vendors ?? []);
+    _isAreaSearchLoading = false;
+    _safeUpdate();
+  }
+
+  List<ServiceCategoryModel> _categoriesAvailableInArea(List<ServiceVendorModel> vendors) {
+    final Map<int, ServiceCategoryModel> categoryMap = {};
+    for (final ServiceVendorModel vendor in vendors) {
+      final int? categoryId = vendor.categoryId;
+      if (categoryId == null || categoryMap.containsKey(categoryId)) {
+        continue;
+      }
+      ServiceCategoryModel? fromMaster;
+      if (_categoryList != null) {
+        for (final ServiceCategoryModel category in _categoryList!) {
+          if (category.id == categoryId) {
+            fromMaster = category;
+            break;
+          }
+        }
+      }
+      categoryMap[categoryId] = fromMaster ?? ServiceCategoryModel(
+        id: categoryId,
+        name: vendor.categoryName,
+        vendorCount: 1,
+      );
+    }
+    return categoryMap.values.toList();
+  }
+
   Future<void> getVendorList({
     required int categoryId,
     String search = '',
+    String? area,
     bool reload = true,
     String? sortBy,
   }) async {
@@ -113,10 +198,14 @@ class ServicesController extends GetxController implements GetxService {
       _isVendorLoading = true;
       _safeUpdate();
     }
+
+    final String areaParam = (area ?? '').trim();
+
     final latLng = _getUserLatLng();
     final ServiceVendorListModel? vendorListModel = await servicesServiceInterface.getVendors(
       categoryId: categoryId,
-      search: search,
+      search: areaParam.isNotEmpty ? '' : search,
+      area: areaParam,
       sortBy: _sortBy,
       latitude: latLng.$1,
       longitude: latLng.$2,
@@ -128,10 +217,28 @@ class ServicesController extends GetxController implements GetxService {
       }
       _vendorList!.addAll(vendorListModel.vendors ?? []);
       _vendorTotalSize = vendorListModel.total;
-      _vendorOffset = (vendorListModel.currentPage ?? _vendorOffset) + 1;
+      final int? lastPage = vendorListModel.lastPage;
+      final int? currentPage = vendorListModel.currentPage;
+      if (lastPage != null && currentPage != null && currentPage < lastPage) {
+        _vendorOffset = currentPage + 1;
+      } else {
+        _vendorOffset = (currentPage ?? _vendorOffset) + 1;
+      }
     }
     _isVendorLoading = false;
     _safeUpdate();
+  }
+
+  static String? extractAreaFromAddress(String? address) {
+    if (address == null || address.trim().isEmpty) {
+      return null;
+    }
+    final List<String> parts = address
+        .split(',')
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .toList();
+    return parts.isNotEmpty ? parts.first : address.trim();
   }
 
   void setReviewRating(int rating) {

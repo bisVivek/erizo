@@ -34,6 +34,7 @@ class ServicesService implements ServicesServiceInterface {
   Future<ServiceVendorListModel?> getVendors({
     required int categoryId,
     String search = '',
+    String area = '',
     String sortBy = 'rating',
     required String latitude,
     required String longitude,
@@ -42,6 +43,7 @@ class ServicesService implements ServicesServiceInterface {
     return servicesRepositoryInterface.getVendors(
       categoryId: categoryId,
       search: search,
+      area: area,
       sortBy: sortBy,
       latitude: latitude,
       longitude: longitude,

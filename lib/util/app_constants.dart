@@ -249,6 +249,7 @@ class AppConstants {
   static const String operationAreaId = 'operationAreaId';
   static const String moduleId = 'moduleId';
   static const String cacheModuleId = 'cacheModuleId';
+  static const String productCartModuleId = 'productCartModuleId';
   static const String localizationKey = 'X-localization';
   static const String latitude = 'latitude';
   static const String longitude = 'longitude';

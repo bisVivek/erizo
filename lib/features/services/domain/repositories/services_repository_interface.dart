@@ -11,6 +11,7 @@ abstract class ServicesRepositoryInterface extends RepositoryInterface {
   Future<ServiceVendorListModel?> getVendors({
     required int categoryId,
     String search,
+    String area,
     String sortBy,
     required String latitude,
     required String longitude,

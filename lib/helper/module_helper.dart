@@ -19,21 +19,62 @@ class ModuleHelper {
   }
 
   static bool isServicesModule({ModuleModel? module}) {
-    return getActiveModuleType(module) == AppConstants.services;
+    final ModuleModel? target = module ?? getActiveModule();
+    return target?.moduleType == AppConstants.services;
   }
 
   static String? getActiveModuleType([ModuleModel? module]) {
-    return module?.moduleType?.toString() ?? getActiveModule()?.moduleType?.toString();
+    if (module != null) {
+      return module.moduleType;
+    }
+    return getActiveModule()?.moduleType;
   }
 
-  /// Food/grocery/ecommerce cart APIs — not services or taxi.
-  static bool supportsProductCart({ModuleModel? module}) {
-    final String? type = getActiveModuleType(module);
+  static bool isProductModuleType(String? type) {
     if (type == null) {
       return false;
     }
-    return type != AppConstants.taxi && type != AppConstants.services;
+    return type != AppConstants.taxi
+        && type != AppConstants.services
+        && type != AppConstants.parcel;
   }
+
+  /// Module id for food/grocery cart APIs (not the services module id).
+  static ModuleModel? getCartModule() {
+    final ModuleModel? active = getActiveModule();
+    if (active != null && isProductModuleType(active.moduleType)) {
+      return active;
+    }
+    try {
+      final ModuleModel? stored = Get.find<SplashController>().productCartModule;
+      if (stored != null && isProductModuleType(stored.moduleType)) {
+        return stored;
+      }
+    } catch (_) {}
+    final List<ModuleModel>? list = Get.find<SplashController>().moduleList;
+    if (list != null) {
+      for (final ModuleModel m in list) {
+        if (isProductModuleType(m.moduleType)) {
+          return m;
+        }
+      }
+    }
+    return null;
+  }
+
+  static bool canFetchOnlineCart() => getCartModule() != null;
+
+  /// Cart button / screen — all modules except taxi.
+  static bool supportsProductCart({ModuleModel? module}) {
+    final String? type = getActiveModuleType(module);
+    if (type == null) {
+      return canFetchOnlineCart();
+    }
+    return type != AppConstants.taxi;
+  }
+
+  /// Suppress API error snackbars when browsing services but loading another module's cart.
+  static bool muteCartApiErrors() => isServicesModule(module: getModule());
 
   static Module getModuleConfig(String? moduleType) {
     return Get.find<SplashController>().getModuleConfig(moduleType);

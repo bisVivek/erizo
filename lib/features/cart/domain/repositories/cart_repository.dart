@@ -16,6 +16,18 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
   final SharedPreferences sharedPreferences;
   CartRepository({required this.apiClient, required this.sharedPreferences});
 
+  Map<String, String>? _cartHeaders() {
+    final int? cartModuleId = ModuleHelper.getCartModule()?.id;
+    if (cartModuleId == null) {
+      return null;
+    }
+    final Map<String, String> headers = Map<String, String>.from(apiClient.getHeader());
+    headers[AppConstants.moduleId] = '$cartModuleId';
+    return headers;
+  }
+
+  bool get _muteErrors => ModuleHelper.muteCartApiErrors();
+
   @override
   Future<void> addSharedPrefCartList(List<CartModel> cartProductList) async {
     List<String> carts = [];
@@ -36,7 +48,7 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
   }
 
   int _getModuleId() {
-    return ModuleHelper.getModule()?.id ?? ModuleHelper.getCacheModule()?.id ?? 0;
+    return ModuleHelper.getCartModule()?.id ?? ModuleHelper.getModule()?.id ?? ModuleHelper.getCacheModule()?.id ?? 0;
   }
 
   @override
@@ -45,8 +57,17 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
   }
 
   Future<List<OnlineCartModel>?> _addToCartOnline(OnlineCart cart) async {
+    final Map<String, String>? headers = _cartHeaders();
+    if (headers == null) {
+      return null;
+    }
     List<OnlineCartModel>? onlineCartList;
-    Response response = await apiClient.postData('${AppConstants.addCartUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}', cart.toJson());
+    Response response = await apiClient.postData(
+      '${AppConstants.addCartUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}',
+      cart.toJson(),
+      headers: headers,
+      handleError: !_muteErrors,
+    );
     if(response.statusCode == 200) {
       onlineCartList = [];
       response.body.forEach((cart) => onlineCartList!.add(OnlineCartModel.fromJson(cart)));
@@ -64,12 +85,28 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
   }
 
   Future<bool> _removeCartItemOnline(int cartId) async {
-    Response response = await apiClient.deleteData('${AppConstants.removeItemCartUri}?cart_id=$cartId${!AuthHelper.isLoggedIn() ? '&guest_id=${AuthHelper.getGuestId()}' : ''}');
+    final Map<String, String>? headers = _cartHeaders();
+    if (headers == null) {
+      return false;
+    }
+    Response response = await apiClient.deleteData(
+      '${AppConstants.removeItemCartUri}?cart_id=$cartId${!AuthHelper.isLoggedIn() ? '&guest_id=${AuthHelper.getGuestId()}' : ''}',
+      headers: headers,
+      handleError: !_muteErrors,
+    );
     return (response.statusCode == 200);
   }
 
   Future<bool> _clearCartOnline() async {
-    Response response = await apiClient.deleteData('${AppConstants.removeAllCartUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}');
+    final Map<String, String>? headers = _cartHeaders();
+    if (headers == null) {
+      return false;
+    }
+    Response response = await apiClient.deleteData(
+      '${AppConstants.removeAllCartUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}',
+      headers: headers,
+      handleError: !_muteErrors,
+    );
     return (response.statusCode == 200);
   }
 
@@ -84,17 +121,15 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
   }
 
   Future<List<OnlineCartModel>?> _getCartDataOnline() async {
+    final Map<String, String>? headers = _cartHeaders();
+    if (headers == null) {
+      return null;
+    }
     List<OnlineCartModel>? onlineCartList;
-    Map<String, String>? header ={
-      'Content-Type': 'application/json; charset=UTF-8',
-      AppConstants.localizationKey: AppConstants.languages[0].languageCode!,
-      AppConstants.moduleId: '${ModuleHelper.getCacheModule()?.id}',
-      'Authorization': 'Bearer ${sharedPreferences.getString(AppConstants.token)}'
-    };
-
     Response response = await apiClient.getData(
       '${AppConstants.getCartListUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}',
-      headers: ModuleHelper.getModule()?.id == null ? header : null,
+      headers: headers,
+      handleError: !_muteErrors,
     );
     if(response.statusCode == 200) {
       onlineCartList = [];
@@ -113,8 +148,17 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
   }
 
   Future<List<OnlineCartModel>?> _updateCartOnline(Map<String, dynamic> body) async {
+    final Map<String, String>? headers = _cartHeaders();
+    if (headers == null) {
+      return null;
+    }
     List<OnlineCartModel>? onlineCartList;
-    Response response = await apiClient.postData('${AppConstants.updateCartUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}', body);
+    Response response = await apiClient.postData(
+      '${AppConstants.updateCartUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}',
+      body,
+      headers: headers,
+      handleError: !_muteErrors,
+    );
     if(response.statusCode == 200) {
       onlineCartList = [];
       response.body.forEach((cart) => onlineCartList!.add(OnlineCartModel.fromJson(cart)));
@@ -123,12 +167,21 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
   }
 
   Future<bool> _updateCartQuantityOnline(int cartId, double price, int quantity) async {
+    final Map<String, String>? headers = _cartHeaders();
+    if (headers == null) {
+      return false;
+    }
     Map<String, dynamic> data = {
       "cart_id": cartId,
       "price": price,
       "quantity": quantity,
     };
-    Response response = await apiClient.postData('${AppConstants.updateCartUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}', data);
+    Response response = await apiClient.postData(
+      '${AppConstants.updateCartUri}${!AuthHelper.isLoggedIn() ? '?guest_id=${AuthHelper.getGuestId()}' : ''}',
+      data,
+      headers: headers,
+      handleError: !_muteErrors,
+    );
     return (response.statusCode == 200);
   }
 }

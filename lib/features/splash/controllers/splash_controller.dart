@@ -51,6 +51,9 @@ class SplashController extends GetxController implements GetxService {
   ModuleModel? _cacheModule;
   ModuleModel? get cacheModule => _cacheModule;
 
+  ModuleModel? _productCartModule;
+  ModuleModel? get productCartModule => _productCartModule;
+
   List<ModuleModel>? _moduleList;
   List<ModuleModel>? get moduleList => _moduleList;
 
@@ -176,6 +179,7 @@ class SplashController extends GetxController implements GetxService {
       _module = await splashServiceInterface.initSharedData();
     }
     _cacheModule = splashServiceInterface.getCacheModule();
+    _productCartModule = splashServiceInterface.getProductCartModule();
     setModule(_module, notify: false);
   }
 
@@ -204,9 +208,12 @@ class SplashController extends GetxController implements GetxService {
         _configModel!.moduleConfig!.module = getModuleConfig(module.moduleType);
       }
       _cacheModule = await splashServiceInterface.setCacheModule(module);
+      if (module != null && ModuleHelper.isProductModuleType(module.moduleType)) {
+        _productCartModule = module;
+        await splashServiceInterface.setProductCartModule(module);
+      }
       if((AuthHelper.isLoggedIn() || AuthHelper.isGuestLoggedIn())
-          && cacheModule != null
-          && ModuleHelper.supportsProductCart(module: module)) {
+          && ModuleHelper.canFetchOnlineCart()) {
         Get.find<CartController>().getCartDataOnline();
       }
     }
@@ -348,6 +355,9 @@ class SplashController extends GetxController implements GetxService {
       } else if(_module!.moduleType.toString() == AppConstants.services) {
         if(AuthHelper.isLoggedIn()) {
           Get.find<HomeController>().getCashBackOfferList();
+        }
+        if(ModuleHelper.canFetchOnlineCart()) {
+          Get.find<CartController>().getCartDataOnline();
         }
         HomeScreen.loadData(true, fromModule: true);
       } else {

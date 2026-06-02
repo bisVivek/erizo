@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
@@ -17,6 +18,8 @@ class ServicesHomeScreen extends StatefulWidget {
 }
 
 class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -25,7 +28,26 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
       if (controller.categoryList == null) {
         controller.loadHomeData(true);
       }
+      final String? area = ServicesController.extractAreaFromAddress(controller.getUserAddressText());
+      if (area != null && area.isNotEmpty) {
+        _searchController.text = area;
+      }
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onAreaSearch() {
+    final String area = _searchController.text.trim();
+    if (area.isEmpty) {
+      Get.find<ServicesController>().clearAreaSearch();
+      return;
+    }
+    Get.find<ServicesController>().searchByArea(area);
   }
 
   @override
@@ -35,7 +57,10 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildPromoBanner(context, servicesController),
-          if (servicesController.topVendorList != null && servicesController.topVendorList!.isNotEmpty)
+          _buildSearchBar(context),
+          if (!servicesController.isAreaSearchActive &&
+              servicesController.topVendorList != null &&
+              servicesController.topVendorList!.isNotEmpty)
             _buildTopVendorsSection(context, servicesController),
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -44,25 +69,39 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
               Dimensions.paddingSizeDefault,
               Dimensions.paddingSizeExtraSmall,
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Top Local Services',
+                  servicesController.isAreaSearchActive
+                      ? 'Services in ${servicesController.searchArea}'
+                      : 'Local Services',
                   style: robotoBold.copyWith(
                     fontSize: Dimensions.fontSizeLarge + 2,
                     color: Theme.of(context).textTheme.bodyLarge!.color,
                   ),
                 ),
+                if (servicesController.isAreaSearchActive) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Categories available in this area',
+                    style: robotoRegular.copyWith(
+                      fontSize: Dimensions.fontSizeSmall,
+                      color: Theme.of(context).disabledColor,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          if (servicesController.isLoading && servicesController.categoryList == null)
+          if (servicesController.isAreaSearchLoading ||
+              (servicesController.isLoading && servicesController.categoryList == null))
             const Padding(
               padding: EdgeInsets.all(Dimensions.paddingSizeLarge),
               child: Center(child: CustomLoaderWidget()),
             )
-          else if (servicesController.categoryList != null && servicesController.categoryList!.isNotEmpty)
+          else if (servicesController.displayedCategoryList != null &&
+              servicesController.displayedCategoryList!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: Dimensions.paddingSizeDefault,
@@ -73,21 +112,22 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
                 shrinkWrap: true,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  childAspectRatio: 1.15,
-                  mainAxisSpacing: Dimensions.paddingSizeSmall,
-                  crossAxisSpacing: Dimensions.paddingSizeSmall,
+                  childAspectRatio: 0.92,
+                  mainAxisSpacing: Dimensions.paddingSizeDefault,
+                  crossAxisSpacing: Dimensions.paddingSizeDefault,
                 ),
-                itemCount: servicesController.categoryList!.length,
+                itemCount: servicesController.displayedCategoryList!.length,
                 itemBuilder: (context, index) {
                   return _buildCategoryCard(
                     context,
-                    servicesController.categoryList![index],
+                    servicesController,
+                    servicesController.displayedCategoryList![index],
                     index,
                   );
                 },
               ),
             )
-          else if (!servicesController.isLoading)
+          else if (!servicesController.isLoading && !servicesController.isAreaSearchLoading)
             Padding(
               padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
               child: Text(
@@ -99,6 +139,55 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
         ],
       );
     });
+  }
+
+  Widget _buildSearchBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeSmall,
+        Dimensions.paddingSizeDefault,
+        Dimensions.paddingSizeSmall,
+      ),
+      child: Container(
+        height: 50,
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.35), width: 1),
+          borderRadius: BorderRadius.circular(25),
+          boxShadow: [
+            BoxShadow(
+              color: Theme.of(context).primaryColor.withValues(alpha: 0.12),
+              blurRadius: 8,
+              spreadRadius: 0.5,
+            ),
+          ],
+        ),
+        child: TextField(
+          controller: _searchController,
+          onSubmitted: (_) => _onAreaSearch(),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'Search area (e.g. Dehradun)',
+            hintStyle: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).hintColor,
+            ),
+            border: InputBorder.none,
+            contentPadding: const EdgeInsets.symmetric(vertical: 14),
+            prefixIcon: Icon(
+              CupertinoIcons.search,
+              size: 22,
+              color: Theme.of(context).primaryColor,
+            ),
+            suffixIcon: IconButton(
+              onPressed: _onAreaSearch,
+              icon: Icon(Icons.search_rounded, color: Theme.of(context).primaryColor, size: 22),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildPromoBanner(BuildContext context, ServicesController servicesController) {
@@ -258,95 +347,69 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
     );
   }
 
-  Widget _buildCategoryCard(BuildContext context, ServiceCategoryModel category, int index) {
+  Widget _buildCategoryCard(
+    BuildContext context,
+    ServicesController servicesController,
+    ServiceCategoryModel category,
+    int index,
+  ) {
     final _CategoryStyle style = _categoryStyle(index);
 
-    return InkWell(
-      onTap: () {
-        Get.toNamed(RouteHelper.getServiceProvidersRoute(
-          categoryId: category.id!,
-          categoryName: category.name ?? '',
-        ));
-      },
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: Theme.of(context).cardColor,
-          border: Border.all(color: style.accentColor.withValues(alpha: 0.12), width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          Get.toNamed(RouteHelper.getServiceProvidersRoute(
+            categoryId: category.id!,
+            categoryName: category.name ?? '',
+          ));
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 12,
+                spreadRadius: 0,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  height: 42,
-                  width: 42,
-                  decoration: BoxDecoration(
-                    color: style.baseColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: category.imageUrl != null
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: CustomImage(
+                Expanded(
+                  child: Center(
+                    child: category.imageUrl != null
+                        ? CustomImage(
                             image: category.imageUrl!,
-                            height: 42,
-                            width: 42,
-                            fit: BoxFit.cover,
-                          ),
-                        )
-                      : Icon(style.icon, size: 22, color: style.accentColor),
-                ),
-                if ((category.vendorCount ?? 0) > 0)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFFBEB),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '${category.vendorCount}',
-                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: const Color(0xFFB45309)),
-                    ),
+                            height: double.infinity,
+                            width: double.infinity,
+                            fit: BoxFit.contain,
+                          )
+                        : Icon(style.icon, size: 56, color: style.accentColor.withValues(alpha: 0.85)),
                   ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+                ),
+                const SizedBox(height: 8),
                 Text(
                   category.name ?? '',
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault - 0.5),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  category.description?.isNotEmpty == true
-                      ? category.description!
-                      : '${category.vendorCount ?? 0} providers',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall + 0.5,
-                    color: Theme.of(context).disabledColor,
+                  textAlign: TextAlign.center,
+                  style: robotoBold.copyWith(
+                    fontSize: Dimensions.fontSizeDefault,
+                    color: Colors.black,
+                    height: 1.2,
                   ),
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

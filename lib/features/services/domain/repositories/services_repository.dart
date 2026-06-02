@@ -46,19 +46,51 @@ class ServicesRepository implements ServicesRepositoryInterface {
   Future<ServiceVendorListModel?> getVendors({
     required int categoryId,
     String search = '',
+    String area = '',
     String sortBy = 'rating',
     required String latitude,
     required String longitude,
     int offset = 1,
   }) async {
     ServiceVendorListModel? vendorList;
-    final String uri =
-        '${AppConstants.servicesVendorsUri}?category_id=$categoryId&search=$search&sort_by=$sortBy&latitude=$latitude&longitude=$longitude&offset=$offset';
-    Response response = await apiClient.getData(uri);
-    if (response.statusCode == 200 && response.body['status'] == true) {
+    final String uri = area.trim().isNotEmpty
+        ? _buildAreaVendorsUri(
+            area: area.trim(),
+            categoryId: categoryId,
+            sortBy: sortBy,
+            offset: offset,
+          )
+        : '${AppConstants.servicesVendorsUri}?category_id=$categoryId&search=${Uri.encodeQueryComponent(search)}&sort_by=$sortBy&latitude=$latitude&longitude=$longitude&offset=$offset';
+    Response response = await apiClient.getData(uri, handleError: false);
+    if (response.statusCode == 200 && response.body is Map && response.body['status'] == true) {
       vendorList = ServiceVendorListModel.fromJson(response.body);
+      if (categoryId > 0 && vendorList.vendors != null && area.trim().isNotEmpty) {
+        vendorList.vendors = vendorList.vendors!
+            .where((vendor) => vendor.categoryId == null || vendor.categoryId == categoryId)
+            .toList();
+        vendorList.total = vendorList.vendors!.length;
+      }
     }
     return vendorList;
+  }
+
+  String _buildAreaVendorsUri({
+    required String area,
+    required int categoryId,
+    required String sortBy,
+    required int offset,
+  }) {
+    final buffer = StringBuffer('${AppConstants.servicesVendorsUri}?area=${Uri.encodeQueryComponent(area)}');
+    if (categoryId > 0) {
+      buffer.write('&category_id=$categoryId');
+    }
+    if (sortBy.isNotEmpty) {
+      buffer.write('&sort_by=$sortBy');
+    }
+    if (offset > 1) {
+      buffer.write('&page=$offset');
+    }
+    return buffer.toString();
   }
 
   @override

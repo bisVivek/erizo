@@ -9,6 +9,8 @@ import 'package:sixam_mart/features/location/controllers/location_controller.dar
 import 'package:sixam_mart/common/controllers/theme_controller.dart';
 import 'package:sixam_mart/helper/address_helper.dart';
 import 'package:sixam_mart/helper/auth_helper.dart';
+import 'package:sixam_mart/features/splash/controllers/splash_controller.dart';
+import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 import 'package:sixam_mart/util/dimensions.dart';
@@ -285,14 +287,21 @@ class WebMenuBar extends StatelessWidget implements PreferredSizeWidget {
             }),
             const SizedBox(width: 20),
 
-            MenuIconButton(icon: Icons.shopping_cart, isCart: true, onTap: () {
-              if(AddressHelper.getUserAddressFromSharedPref() != null) {
-                Get.toNamed(RouteHelper.getCartRoute());
-              } else {
-                showCustomSnackBar('please_select_address_first'.tr,);
+            GetBuilder<SplashController>(builder: (splashController) {
+              if (!ModuleHelper.supportsProductCart(module: splashController.module)) {
+                return const SizedBox();
               }
+              return Row(children: [
+                MenuIconButton(icon: Icons.shopping_cart, isCart: true, onTap: () {
+                  if(AddressHelper.getUserAddressFromSharedPref() != null) {
+                    Get.toNamed(RouteHelper.getCartRoute());
+                  } else {
+                    showCustomSnackBar('please_select_address_first'.tr,);
+                  }
+                }),
+                const SizedBox(width: 20),
+              ]);
             }),
-            const SizedBox(width: 20),
 
             GetBuilder<AuthController>(builder: (authController) {
               return InkWell(

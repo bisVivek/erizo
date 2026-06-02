@@ -26,7 +26,16 @@ class _ServiceProvidersScreenState extends State<ServiceProvidersScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Get.find<ServicesController>().getVendorList(categoryId: widget.categoryId, reload: true);
+      final ServicesController servicesController = Get.find<ServicesController>();
+      if (servicesController.isAreaSearchActive && servicesController.searchArea.isNotEmpty) {
+        servicesController.getVendorList(
+          categoryId: widget.categoryId,
+          area: servicesController.searchArea,
+          reload: true,
+        );
+      } else {
+        servicesController.getVendorList(categoryId: widget.categoryId, reload: true);
+      }
     });
   }
 
@@ -39,7 +48,6 @@ class _ServiceProvidersScreenState extends State<ServiceProvidersScreen> {
   @override
   Widget build(BuildContext context) {
     final String displayCategory = widget.categoryName.isNotEmpty ? widget.categoryName : 'Providers';
-
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       floatingActionButton: FloatingActionButton.extended(
@@ -121,7 +129,9 @@ class _ServiceProvidersScreenState extends State<ServiceProvidersScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Trusted professionals near you',
+                    servicesController.isAreaSearchActive && servicesController.searchArea.isNotEmpty
+                        ? 'Showing services in ${servicesController.searchArea}'
+                        : 'Trusted professionals near you',
                     style: robotoRegular.copyWith(
                       fontSize: Dimensions.fontSizeSmall,
                       color: Theme.of(context).disabledColor,

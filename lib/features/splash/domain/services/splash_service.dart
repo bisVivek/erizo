@@ -72,6 +72,16 @@ class SplashService implements SplashServiceInterface {
   }
 
   @override
+  Future<ModuleModel?> setProductCartModule(ModuleModel? module) async {
+    return await splashRepositoryInterface.setProductCartModule(module);
+  }
+
+  @override
+  ModuleModel? getProductCartModule() {
+    return splashRepositoryInterface.getProductCartModule();
+  }
+
+  @override
   ModuleModel? getModule() {
     return splashRepositoryInterface.getModule();
   }

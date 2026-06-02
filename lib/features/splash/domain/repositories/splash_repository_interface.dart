@@ -13,6 +13,8 @@ abstract class SplashRepositoryInterface extends RepositoryInterface {
   Future<void> setModule(ModuleModel? module);
   Future<ModuleModel?> setCacheModule(ModuleModel? module);
   ModuleModel? getCacheModule();
+  Future<ModuleModel?> setProductCartModule(ModuleModel? module);
+  ModuleModel? getProductCartModule();
   ModuleModel? getModule();
   Future<dynamic> subscribeEmail(String email);
   bool getSavedCookiesData();
