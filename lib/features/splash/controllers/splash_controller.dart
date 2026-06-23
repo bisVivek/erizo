@@ -208,7 +208,7 @@ class SplashController extends GetxController implements GetxService {
         _configModel!.moduleConfig!.module = getModuleConfig(module.moduleType);
       }
       _cacheModule = await splashServiceInterface.setCacheModule(module);
-      if (module != null && ModuleHelper.isProductModuleType(module.moduleType)) {
+      if (ModuleHelper.isProductModuleType(module.moduleType)) {
         _productCartModule = module;
         await splashServiceInterface.setProductCartModule(module);
       }
@@ -224,10 +224,14 @@ class SplashController extends GetxController implements GetxService {
 
     if(AuthHelper.isLoggedIn()) {
       if(Get.find<SplashController>().module != null) {
-        Get.find<HomeController>().getCashBackOfferList();
+        if (!ModuleHelper.isServicesModule(module: module)) {
+          Get.find<HomeController>().getCashBackOfferList();
+        }
         if(module?.moduleType.toString() == AppConstants.taxi) {
           Get.find<TaxiFavouriteController>().getFavouriteTaxiList();
-        } else {
+        } else if (!ModuleHelper.isServicesModule(module: module)) {
+          Get.find<FavouriteController>().getFavouriteList();
+        } else if (ModuleHelper.canFetchOnlineCart()) {
           Get.find<FavouriteController>().getFavouriteList();
         }
       } else if (_cacheModule != null && _cacheModule!.moduleType.toString() == AppConstants.taxi){
@@ -331,6 +335,15 @@ class SplashController extends GetxController implements GetxService {
           description: 'Home local services solutions',
         ));
       }
+      if (_productCartModule == null) {
+        for (final ModuleModel module in _moduleList!) {
+          if (ModuleHelper.isProductModuleType(module.moduleType)) {
+            _productCartModule = module;
+            splashServiceInterface.setProductCartModule(module);
+            break;
+          }
+        }
+      }
     }
     update();
   }
@@ -353,11 +366,11 @@ class SplashController extends GetxController implements GetxService {
         }
         Get.find<TaxiCartController>().getCarCartList();
       } else if(_module!.moduleType.toString() == AppConstants.services) {
-        if(AuthHelper.isLoggedIn()) {
-          Get.find<HomeController>().getCashBackOfferList();
-        }
         if(ModuleHelper.canFetchOnlineCart()) {
           Get.find<CartController>().getCartDataOnline();
+          if(AuthHelper.isLoggedIn()) {
+            Get.find<FavouriteController>().getFavouriteList();
+          }
         }
         HomeScreen.loadData(true, fromModule: true);
       } else {

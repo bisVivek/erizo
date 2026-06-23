@@ -17,13 +17,7 @@ class CartRepository implements CartRepositoryInterface<OnlineCart> {
   CartRepository({required this.apiClient, required this.sharedPreferences});
 
   Map<String, String>? _cartHeaders() {
-    final int? cartModuleId = ModuleHelper.getCartModule()?.id;
-    if (cartModuleId == null) {
-      return null;
-    }
-    final Map<String, String> headers = Map<String, String>.from(apiClient.getHeader());
-    headers[AppConstants.moduleId] = '$cartModuleId';
-    return headers;
+    return ModuleHelper.productModuleHeaders(apiClient.getHeader());
   }
 
   bool get _muteErrors => ModuleHelper.muteCartApiErrors();

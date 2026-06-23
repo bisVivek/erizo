@@ -111,10 +111,10 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 0.92,
-                  mainAxisSpacing: Dimensions.paddingSizeDefault,
-                  crossAxisSpacing: Dimensions.paddingSizeDefault,
+                  crossAxisCount: 3,
+                  childAspectRatio: 0.78,
+                  mainAxisSpacing: Dimensions.paddingSizeSmall,
+                  crossAxisSpacing: Dimensions.paddingSizeSmall,
                 ),
                 itemCount: servicesController.displayedCategoryList!.length,
                 itemBuilder: (context, index) {
@@ -364,22 +364,22 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
             categoryName: category.name ?? '',
           ));
         },
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: Ink(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 12,
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 10,
                 spreadRadius: 0,
-                offset: const Offset(0, 4),
+                offset: const Offset(0, 3),
               ),
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+            padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -392,19 +392,19 @@ class _ServicesHomeScreenState extends State<ServicesHomeScreen> {
                             width: double.infinity,
                             fit: BoxFit.contain,
                           )
-                        : Icon(style.icon, size: 56, color: style.accentColor.withValues(alpha: 0.85)),
+                        : Icon(style.icon, size: 40, color: style.accentColor.withValues(alpha: 0.85)),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
                   category.name ?? '',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: robotoBold.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
+                    fontSize: Dimensions.fontSizeSmall,
                     color: Colors.black,
-                    height: 1.2,
+                    height: 1.15,
                   ),
                 ),
               ],

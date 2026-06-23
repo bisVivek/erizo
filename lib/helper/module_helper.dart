@@ -47,6 +47,17 @@ class ModuleHelper {
         && type != AppConstants.parcel;
   }
 
+  /// Headers with grocery/food moduleId for cart, wishlist, coupon, etc.
+  static Map<String, String>? productModuleHeaders(Map<String, String> baseHeaders) {
+    final int? moduleId = getCartModule()?.id;
+    if (moduleId == null) {
+      return null;
+    }
+    final Map<String, String> headers = Map<String, String>.from(baseHeaders);
+    headers[AppConstants.moduleId] = '$moduleId';
+    return headers;
+  }
+
   /// Module id for food/grocery cart APIs (not the services module id).
   static ModuleModel? getCartModule() {
     final ModuleModel? active = getActiveModule();
@@ -81,8 +92,12 @@ class ModuleHelper {
     return type != AppConstants.taxi;
   }
 
-  /// Suppress API error snackbars when browsing services but loading another module's cart.
+  /// Suppress API error snackbars when browsing services but calling product-module APIs.
   static bool muteCartApiErrors() => isServicesModule(module: getModule());
+
+  static bool shouldLoadProductCatalogApis({ModuleModel? module}) {
+    return !isServicesModule(module: module ?? getModule());
+  }
 
   static Module getModuleConfig(String? moduleType) {
     return Get.find<SplashController>().getModuleConfig(moduleType);

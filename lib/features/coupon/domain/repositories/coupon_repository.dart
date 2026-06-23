@@ -3,6 +3,7 @@ import 'package:just_the_tooltip/just_the_tooltip.dart';
 import 'package:sixam_mart/api/api_client.dart';
 import 'package:sixam_mart/features/coupon/domain/models/coupon_model.dart';
 import 'package:sixam_mart/features/coupon/domain/repositories/coupon_repository_interface.dart';
+import 'package:sixam_mart/helper/module_helper.dart';
 import 'package:sixam_mart/util/app_constants.dart';
 
 class CouponRepository implements CouponRepositoryInterface {
@@ -20,7 +21,15 @@ class CouponRepository implements CouponRepositoryInterface {
 
   Future<List<CouponModel>?> _getCouponList() async {
     List<CouponModel>? couponList;
-    Response response = await apiClient.getData(AppConstants.couponUri);
+    final Map<String, String>? headers = ModuleHelper.productModuleHeaders(apiClient.getHeader());
+    if (headers == null && ModuleHelper.isServicesModule()) {
+      return [];
+    }
+    Response response = await apiClient.getData(
+      AppConstants.couponUri,
+      headers: headers,
+      handleError: !ModuleHelper.muteCartApiErrors(),
+    );
     if (response.statusCode == 200) {
       couponList = [];
       response.body.forEach((category) {
